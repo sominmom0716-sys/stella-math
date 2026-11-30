@@ -943,15 +943,30 @@ function dayIndex(str){const [y,m,d]=str.split('-').map(Number);return Math.roun
 function cycle(n,count,day,salt){const r=rng(hash('order-'+salt)),o=[...Array(n).keys()];
   for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
   return Array.from({length:count},(_,k)=>o[(day*count+k)%n])}
+// every day: a fixed core + 5 "wildcard" questions, then the whole set is shuffled so the same kind never comes twice in a row
+const DAILY_CORE={mental:2,ps:2,g6:2,frac:1,geo:1,mul:1,div:1,think:1};
+const WILD=['mental','ps','g6','frac','geo','mul','div','word','unit1','mental','ps','g6'];
+function pickFrom(n,count,day,salt){const r=rng(hash('order-'+salt)),o=[...Array(n).keys()];
+  for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  return Array.from({length:count},(_,k)=>o[(day*4+k)%n])}
+function mixOrder(list){let best=null,bestAdj=1e9;
+  for(let tries=0;tries<60&&bestAdj>0;tries++){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    const out=[];while(a.length){const prev=out.length?out[out.length-1].topic:null;let k=a.findIndex(q=>q.topic!==prev);if(k<0)k=0;out.push(a.splice(k,1)[0])}
+    const adj=out.filter((q,i)=>i&&q.topic===out[i-1].topic).length;if(adj<bestAdj){best=out;bestAdj=adj}}
+  return best}
 function dailySet(dateStr){R=rng(hash('daily-'+dateStr));const day=dayIndex(dateStr);
-  const set=[...cycle(MENTAL_TYPES.length,3,day,'mental').map(i=>mental(MENTAL_TYPES[i])),
-    mul2(),divB(),
-    ...cycle(fracTypes.length,2,day,'frac').map(i=>frac(fracTypes[i])),
-    ...cycle(GEO_TYPES.length,2,day,'geo').map(i=>geo(GEO_TYPES[i])),
-    ...cycle(G6_TYPES.length,3,day,'g6').map(i=>grade6(G6_TYPES[i])),
-    ...cycle(PS.length,3,day,'ps').map(i=>probSolve(i)),
-    ...cycle(thinks.length,1,day,'think').map(i=>think(i))];
-  R=Math.random;return set}
+  const cnt={...DAILY_CORE};for(let i=0;i<5;i++){const t=WILD[Math.floor(R()*WILD.length)];cnt[t]=(cnt[t]||0)+1}
+  const set=[...pickFrom(MENTAL_TYPES.length,cnt.mental||0,day,'mental').map(i=>mental(MENTAL_TYPES[i])),
+    ...pickFrom(PS.length,cnt.ps||0,day,'ps').map(i=>probSolve(i)),
+    ...pickFrom(G6_TYPES.length,cnt.g6||0,day,'g6').map(i=>grade6(G6_TYPES[i])),
+    ...pickFrom(fracTypes.length,cnt.frac||0,day,'frac').map(i=>frac(fracTypes[i])),
+    ...pickFrom(GEO_TYPES.length,cnt.geo||0,day,'geo').map(i=>geo(GEO_TYPES[i])),
+    ...Array.from({length:cnt.mul||0},()=>R()<.3?mul1():mul2()),
+    ...Array.from({length:cnt.div||0},()=>R()<.4?divA():divB()),
+    ...pickFrom(words.length,cnt.word||0,day,'word').map(i=>word(i)),
+    ...pickFrom(U1_TYPES.length,cnt.unit1||0,day,'unit1').map(i=>u1(U1_TYPES[i])),
+    ...pickFrom(thinks.length,cnt.think||0,day,'think').map(i=>think(i))];
+  const out=mixOrder(set);R=Math.random;return out}
 function topicSet(t){R=Math.random;const sh=a=>[...a].sort(()=>R()-.5);
   if(t==='frac')return sh(fracTypes).map(x=>frac(x));
   if(t==='geo')return sh(GEO_TYPES).slice(0,10).map(x=>geo(x));
@@ -1028,7 +1043,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
   <div class="tabpane" id="pane-daily" ${tab==='daily'?'':'hidden'}>
   <section class="panel today">
     <h2>${done?`Done today: ${done.c} out of ${done.t}. Amazing work!`:`Today's workout: 16 questions`}</h2>
-    <div class="mixline"><span class="chip">3 mental math</span><span class="chip">1 multiplication</span><span class="chip">1 division</span><span class="chip">2 fractions</span><span class="chip">2 shapes</span><span class="chip">3 Grade 6 challenge</span><span class="chip">3 multi-step problems</span><span class="chip">1 explain</span></div>
+    <div class="mixline">${(()=>{const c={};dailySet(today).forEach(q=>{c[q.topic]=(c[q.topic]||0)+1});return Object.entries(c).map(([k,v])=>`<span class="chip">${v} ${TOPICS[k].name.toLowerCase()}</span>`).join('')})()}</div>
     <div class="timeset"><span>Time limit</span><div class="seg" id="seg">${[0,15,20,25].map(m=>`<button data-m="${m}" aria-pressed="${getLimit()===m}">${m?m+' min':'Off'}</button>`).join('')}</div></div>
     <div class="btnrow"><button class="btn" id="startDaily">${done?'Do it again':'Start'}</button></div>
   </section>
@@ -1048,7 +1063,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     <div class="cal">${cells}</div>
     <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span></div></section>
   </div>
-  <p class="parent">부모님께: 하루 16문제 (암산 3, 곱셈 1, 나눗셈 1, 분수 2, 도형 2, 6학년 미리보기 3, 여러 단계 문제 3, 서술형 1). 암산 문제는 연습장 없이 머리로 풀고, 여러 단계 문제는 틀리거나 힌트를 누르면 단계별 칸이 나타나요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
+  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 5문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
   const nf=document.getElementById('nameform');if(nf)nf.onsubmit=e=>{e.preventDefault();setName(document.getElementById('nm').value.trim());home()};
   const cn=document.getElementById('chname');if(cn)cn.onclick=()=>home(true);
   app.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setLimit(+b.dataset.m);
@@ -1057,7 +1072,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     app.querySelectorAll('.hometabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.getElementById('pane-test').hidden=t!=='test';document.getElementById('pane-daily').hidden=t!=='daily'});
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>start(u1Test(+b.dataset.test),'test'+b.dataset.test));
   const um=document.getElementById('u1mix');if(um)um.onclick=()=>start(topicSet('unit1'),'unit1');
-  const nb=document.getElementById('notesb');if(nb)nb.onclick=()=>start(loadNotes().slice(0,10).map(n=>({...n.q,noteId:n.id})),'notes');
+  const nb=document.getElementById('notesb');if(nb)nb.onclick=()=>{R=Math.random;start(mixOrder(loadNotes().slice(0,10).map(n=>({...n.q,noteId:n.id}))),'notes')};
   document.getElementById('startDaily').onclick=()=>start(dailySet(today),'daily');
   app.querySelectorAll('.topic').forEach(b=>b.onclick=()=>start(topicSet(b.dataset.t),b.dataset.t));
 }
