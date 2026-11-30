@@ -21,7 +21,7 @@
   --gold:#ffcf4d; --gold-ink:#5e4200; --mint:#22a888; --mint-soft:#dcf5ee;
   --bad:#d6456a; --bad-soft:#fde6ed; --shadow:#f3dcec;
   --btn-a:#e2508f; --btn-b:#8657f0; --btn-shadow:#b23b74;
-  --t-mul:#ffe1ee; --t-div:#ebe3ff; --t-frac:#dcf5ee; --t-geo:#fff0c7; --t-word:#ddefff; --t-think:#ffe8da;
+  --t-mul:#ffe1ee; --t-div:#ebe3ff; --t-frac:#dcf5ee; --t-geo:#fff0c7; --t-word:#ddefff; --t-think:#ffe8da; --t-mental:#e6f5d6; --t-g6:#e4e8ff; --t-ps:#d6f1f5;
   --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
   --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-num:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -32,14 +32,14 @@
   --gold:#f5c443; --gold-ink:#3a2900; --mint:#5fdbb7; --mint-soft:#173a31;
   --bad:#ff8aa6; --bad-soft:#45202d; --shadow:#120b19;
   --btn-a:#d4427f; --btn-b:#7448e6; --btn-shadow:#0d0812;
-  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; color-scheme:dark}}
+  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; --t-mental:#24391a; --t-g6:#262c50; --t-ps:#163a42; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#1b1325; --dots:#2b2039; --card:#251a31; --ink:#f4eaff; --muted:#bba8cf; --line:#3a2b4a;
   --violet:#b39aff; --violet-soft:#33274b; --berry:#ff86b9; --berry-soft:#47223a;
   --gold:#f5c443; --gold-ink:#3a2900; --mint:#5fdbb7; --mint-soft:#173a31;
   --bad:#ff8aa6; --bad-soft:#45202d; --shadow:#120b19;
   --btn-a:#d4427f; --btn-b:#7448e6; --btn-shadow:#0d0812;
-  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; color-scheme:dark}
+  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; --t-mental:#24391a; --t-g6:#262c50; --t-ps:#163a42; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
@@ -264,6 +264,21 @@ input.n.wide{width:100%;font-size:1.2rem;text-align:left}
 .ochips button{font-family:var(--f-num);font-weight:700;font-size:1.05rem;padding:8px 14px;border:2.5px solid var(--line);border-radius:999px;background:var(--card)}
 .ochips button:disabled{opacity:.3}
 @media (max-width:480px){.oslots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mentalpanel{padding:22px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,var(--t-mental),var(--card));min-width:0}
+.mentalpanel h2{font-size:1.35rem}
+.mentalpanel p{margin:0}
+.mentalpanel .big3{font-family:var(--f-display);font-size:3rem;line-height:1}
+.mentalpanel ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.stratname{align-self:flex-start;font-weight:800;font-size:.85rem;background:var(--t-mental);border-radius:999px;padding:3px 12px}
+.answer .msteps{flex-basis:100%;display:flex;flex-direction:column;gap:10px;background:var(--t-ps);border-radius:16px;padding:14px}
+.mtitle{font-family:var(--f-display);font-weight:600;font-size:1.1rem}
+.mstep{display:flex;flex-direction:column;gap:6px}
+.mstep label{font-size:1rem;line-height:1.45}
+.mrow,.mfinal{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mfinal{flex-basis:100%}
+.mfinal label{font-family:var(--f-display);font-size:1.15rem}
+input.n.st{font-size:1.25rem;width:6em}
+.ratiobox{display:flex;align-items:center;gap:8px;font-family:var(--f-num);font-size:1.8rem;font-weight:700}
 .reviewnote{align-self:flex-start;font-weight:800;color:var(--violet);background:var(--violet-soft);border-radius:999px;padding:4px 14px}
 .rv{display:flex;flex-direction:column;gap:6px;font-size:1.05rem}
 .rv .fr{font-family:var(--f-num);font-weight:700}
@@ -283,8 +298,6 @@ input.n.wide{width:100%;font-size:1.2rem;text-align:left}
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
-
-
 <div class="wrap" id="app"></div>
 
 <script>
@@ -701,13 +714,229 @@ function u1Test(n){R=rng(hash('u1test-'+n));
   if(n===3)plan.splice(5,0,'expMul');
   const set=plan.map(u1);R=Math.random;return set}
 
+/* ---------- Mental math: named strategies, no paper ---------- */
+const mm=(o)=>Object.assign({topic:'mental',mental:true,kind:'int'},o);
+const MENTAL={
+ doubleDouble(){let n;do{n=ri(13,49)}while(n%10===0);return mm({ans:n*4,strategy:'Double-double',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${n} × 4</div>`,hint:`× 4 is the same as doubling twice. Double ${n}, then double again.`,
+   sol:`<div><b>Double-double:</b> × 4 means double, then double again.</div><div>Double ${n} → ${2*n}</div><div>Double ${2*n} → <b>${4*n}</b></div>`})},
+ times5(){const n=2*ri(7,49);return mm({ans:n*5,strategy:'× 10, then halve',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${n} × 5</div>`,hint:`5 is half of 10. Multiply by 10 first, then take half.`,
+   sol:`<div><b>× 10, then halve:</b> 5 is half of 10.</div><div>${n} × 10 = ${n*10}</div><div>Half of ${n*10} = <b>${n*5}</b></div>`})},
+ times9(){const n=ri(12,49);return mm({ans:n*9,strategy:'× 10, then take one group away',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${n} × 9</div>`,hint:`9 groups is 10 groups minus 1 group. Try ${n} × 10, then subtract ${n}.`,
+   sol:`<div><b>Use 10 and adjust:</b> 9 groups = 10 groups − 1 group.</div><div>${n} × 10 = ${n*10}</div><div>${n*10} − ${n} = <b>${n*9}</b></div>`})},
+ split(){let a;do{a=ri(12,49)}while(a%10===0);const b=ri(3,9),t=a-a%10,o=a%10;return mm({ans:a*b,strategy:'Split the number',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${a} × ${b}</div>`,hint:`Split ${a} into ${t} + ${o}. Multiply each part by ${b}, then add.`,
+   sol:`<div><b>Split it:</b> ${a} = ${t} + ${o}</div><div>${t} × ${b} = ${t*b}</div><div>${o} × ${b} = ${o*b}</div><div>${t*b} + ${o*b} = <b>${a*b}</b></div>`})},
+ halveDouble(){const [a,b]=pick([[25,4*ri(2,9)],[50,2*ri(3,19)],[5,2*ri(7,29)],[15,2*ri(3,9)],[35,2*ri(2,6)]]);
+   const steps=[];let x=a,y=b;while(y%2===0&&x%10!==0&&steps.length<3){x*=2;y/=2;steps.push(`${x} × ${y}`)}
+   return mm({ans:a*b,strategy:'Halve and double',q:`<p class="ask">Work it out in your head.</p><div class="big">${a} × ${b}</div>`,
+   hint:`Double ${a} and halve ${b}. Keep going until it is easy (a number like 100 or 50 helps).`,
+   sol:`<div><b>Halve and double:</b> double one number, halve the other. The answer stays the same.</div><div>${a} × ${b} = ${steps.join(' = ')} = <b>${a*b}</b></div>`})},
+ addComp(){const a=ri(1,6)*100+pick([99,98,97]),b=ri(112,589),up=100-a%100,A=a+up;return mm({ans:a+b,strategy:'Round and adjust',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${a} + ${b}</div>`,hint:`${a} is close to ${A}. Add ${A}, then take away the extra ${up}.`,
+   sol:`<div><b>Round and adjust:</b> ${a} is ${up} less than ${A}.</div><div>${A} + ${b} = ${A+b}</div><div>${A+b} − ${up} = <b>${a+b}</b></div>`})},
+ subComp(){const b=ri(1,5)*100-pick([1,2,3,4]),a=ri(b+113,b+489),B=Math.ceil(b/100)*100,ex=B-b;return mm({ans:a-b,strategy:'Round and adjust',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${a} − ${b}</div>`,hint:`${b} is close to ${B}. Take away ${B}, then add back the ${ex} you took too many.`,
+   sol:`<div><b>Round and adjust:</b> ${b} is ${ex} less than ${B}.</div><div>${a} − ${B} = ${a-B}</div><div>You took away ${ex} too many, so add ${ex} back: <b>${a-b}</b></div>`})},
+ bridgeTen(){const a=ri(2,8)*10+ri(6,9),b=ri(14,79),up=10-a%10;return mm({ans:a+b,strategy:'Make a ten',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${a} + ${b}</div>`,hint:`Take ${up} from ${b} to make ${a} a friendly ten.`,
+   sol:`<div><b>Make a ten:</b> ${a} needs ${up} to reach ${a+up}.</div><div>${b} = ${up} + ${b-up}</div><div>${a+up} + ${b-up} = <b>${a+b}</b></div>`})},
+ countUp(){const T=pick([1000,500,1000,2000]),n=ri(Math.floor(T*0.21),T-13),t=Math.ceil(n/10)*10,h=Math.ceil(t/100)*100;
+   const parts=[[n,t],[t,h],[h,T]].filter(([x,y])=>y>x);return mm({ans:T-n,strategy:'Count up',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${sp(T)} − ${n}</div>`,hint:`Count up from ${n} to ${sp(T)} in friendly jumps: to the next ten, then the next hundred, then to ${sp(T)}.`,
+   sol:`<div><b>Count up</b> in friendly jumps:</div>${parts.map(([x,y])=>`<div>${sp(x)} → ${sp(y)} is +${y-x}</div>`).join('')}<div>${parts.map(([x,y])=>y-x).join(' + ')} = <b>${T-n}</b></div>`})},
+ halveDiv(){if(R()<.5){const q=ri(13,49),n=q*4;return mm({ans:q,strategy:'Halve, then halve again',
+     q:`<p class="ask">Work it out in your head.</p><div class="big">${n} ÷ 4</div>`,hint:`÷ 4 is the same as halving twice.`,
+     sol:`<div><b>Halve twice:</b> ÷ 4 means half, then half again.</div><div>Half of ${n} = ${n/2}</div><div>Half of ${n/2} = <b>${q}</b></div>`})}
+   const q=ri(14,99),n=q*5;return mm({ans:q,strategy:'× 2, then ÷ 10',q:`<p class="ask">Work it out in your head.</p><div class="big">${n} ÷ 5</div>`,
+     hint:`There are 2 fives in every 10. Double ${n}, then divide by 10.`,
+     sol:`<div><b>Double, then ÷ 10:</b> 2 fives make 10.</div><div>${n} × 2 = ${n*2}</div><div>${n*2} ÷ 10 = <b>${q}</b></div>`})},
+ tens(){const a=ri(2,9),b=ri(2,9),za=pick([1,1,2]),zb=pick([1,2]),A=a*10**za,B=b*10**zb;return mm({ans:A*B,strategy:'Basic fact + zeros',
+   q:`<p class="ask">Work it out in your head.</p><div class="big">${sp(A)} × ${sp(B)}</div>`,hint:`Multiply ${a} × ${b}, then count the zeros in both numbers.`,
+   sol:`<div><b>Basic fact, then zeros:</b> ${a} × ${b} = ${a*b}</div><div>There ${za+zb===1?'is 1 zero':`are ${za+zb} zeros`} in total, so write ${za+zb===1?'it':'them'} on the end: <b>${sp(A*B)}</b></div>`})}
+};
+const MENTAL_TYPES=Object.keys(MENTAL);
+function mental(t){return MENTAL[t||pick(MENTAL_TYPES)]()}
+
+/* ---------- Grade 6 preview (BC Grade 6 content) ---------- */
+const g6=(o)=>Object.assign({topic:'g6',kind:'int'},o);
+const decStr=x=>String(+x.toFixed(4));
+function factorsOf(n){const f=[];for(let i=1;i<=n;i++)if(n%i===0)f.push(i);return f}
+const G6={
+ orderOps(){const t=ri(0,3);let e,s,a,b,c,d;
+   if(t===0){a=ri(2,20);b=ri(2,9);c=ri(2,9);e=`${a} + ${b} × ${c}`;s=[`Multiply first: ${b} × ${c} = ${b*c}`,`Then add: ${a} + ${b*c} = <b>${a+b*c}</b>`];return g6({ans:a+b*c,q:`<p class="ask">Use the order of operations.</p><div class="big">${e}</div>`,hint:`Multiply and divide before you add and subtract.`,sol:`<div>Order: <b>brackets → × and ÷ → + and −</b></div>${s.map(x=>`<div>${x}</div>`).join('')}`})}
+   if(t===1){a=ri(2,15);b=ri(2,15);c=ri(2,9);e=`(${a} + ${b}) × ${c}`;s=[`Brackets first: ${a} + ${b} = ${a+b}`,`Then multiply: ${a+b} × ${c} = <b>${(a+b)*c}</b>`];return g6({ans:(a+b)*c,q:`<p class="ask">Use the order of operations.</p><div class="big">${e}</div>`,hint:`Do what is inside the brackets first.`,sol:`<div>Order: <b>brackets → × and ÷ → + and −</b></div>${s.map(x=>`<div>${x}</div>`).join('')}`})}
+   if(t===2){a=ri(3,9);b=ri(3,9);d=ri(2,6);c=d*ri(2,9);if(a*b<=c/d)return G6.orderOps();e=`${a} × ${b} − ${c} ÷ ${d}`;s=[`${a} × ${b} = ${a*b}`,`${c} ÷ ${d} = ${c/d}`,`Then subtract: ${a*b} − ${c/d} = <b>${a*b-c/d}</b>`];return g6({ans:a*b-c/d,q:`<p class="ask">Use the order of operations.</p><div class="big">${e}</div>`,hint:`Do both × and ÷ before you subtract.`,sol:`<div>Order: <b>brackets → × and ÷ → + and −</b></div>${s.map(x=>`<div>${x}</div>`).join('')}`})}
+   b=ri(6,15);c=ri(1,b-2);d=ri(2,5);a=(b-c)*d+ri(3,30);e=`${a} − (${b} − ${c}) × ${d}`;s=[`Brackets first: ${b} − ${c} = ${b-c}`,`Multiply: ${b-c} × ${d} = ${(b-c)*d}`,`Then subtract: ${a} − ${(b-c)*d} = <b>${a-(b-c)*d}</b>`];
+   return g6({ans:a-(b-c)*d,q:`<p class="ask">Use the order of operations.</p><div class="big">${e}</div>`,hint:`Brackets first, then multiply, then subtract.`,sol:`<div>Order: <b>brackets → × and ÷ → + and −</b></div>${s.map(x=>`<div>${x}</div>`).join('')}`})},
+ gcf(){let x,y;do{x=ri(2,9);y=ri(2,9)}while(x===y||gcd(x,y)!==1);const g=ri(2,8),a=g*x,b=g*y,fa=factorsOf(a),fb=factorsOf(b),com=fa.filter(f=>fb.includes(f));
+   return g6({ans:g,q:`<p class="ask">What is the <b>greatest common factor</b> (GCF) of <b>${a}</b> and <b>${b}</b>?</p>`,hint:`List all the factors of each number. Which is the biggest number in both lists?`,
+   sol:`<div>Factors of ${a}: ${fa.join(', ')}</div><div>Factors of ${b}: ${fb.join(', ')}</div><div>Common factors: ${com.join(', ')}</div><div>Greatest common factor: <b>${g}</b></div>`})},
+ lcm(){let a,b,l;do{a=ri(3,12);b=ri(3,12);l=a*b/gcd(a,b)}while(a===b||l>72||l===a||l===b);
+   const ma=Array.from({length:l/a},(_,i)=>a*(i+1)),mb=Array.from({length:l/b},(_,i)=>b*(i+1));
+   return g6({ans:l,q:`<p class="ask">What is the <b>least common multiple</b> (LCM) of <b>${a}</b> and <b>${b}</b>?</p>`,hint:`Skip count by ${a} and by ${b}. What is the first number in both lists?`,
+   sol:`<div>Multiples of ${a}: ${ma.join(', ')}…</div><div>Multiples of ${b}: ${mb.join(', ')}…</div><div>The first one in both lists is <b>${l}</b>.</div>`})},
+ prime(){const n=pick([23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,27,33,39,49,51,57,63,69,77,87,91,93]);const f=factorsOf(n),isP=f.length===2;
+   return g6({kind:'choice',opts:['Prime','Composite'],ans:isP?'Prime':'Composite',q:`<p class="ask">Is <b>${n}</b> prime or composite?</p>`,
+   hint:`A prime number has exactly 2 factors: 1 and itself. Try dividing by 2, 3, 5 and 7.`,
+   sol:isP?`<div>${n} can only be divided evenly by 1 and ${n}, so it is <b>prime</b>.</div>`:`<div>${n} has the factors ${f.join(', ')}. It has more than 2 factors, so it is <b>composite</b>.</div><div class="chk">For example ${n} = ${f[1]} × ${n/f[1]}.</div>`})},
+ ratioMissing(){let a,b;do{a=ri(1,7);b=ri(2,9)}while(a===b||gcd(a,b)!==1);const k=ri(2,8);
+   return g6({ans:a*k,q:`<p class="ask">Find the missing number to make an <b>equivalent ratio</b>.</p><div class="big">${a} : ${b} = <span class="blank">?</span> : ${b*k}</div>`,
+   hint:`What do you multiply ${b} by to get ${b*k}? Do the same to ${a}.`,sol:`<div>${b} × ${k} = ${b*k}</div><div>So ${a} × ${k} = <b>${a*k}</b></div><div>${a} : ${b} = ${a*k} : ${b*k}</div>`})},
+ ratioWrite(){const g=ri(6,15),bo=ri(6,15),whole=R()<.5,ans=whole?[g,g+bo]:[g,bo];
+   return g6({kind:'ratio',ans,q:`<p class="word">A class has <b>${g}</b> girls and <b>${bo}</b> boys. Write the ratio of <b>girls to ${whole?'all students':'boys'}</b>.</p>`,
+   hint:whole?`First find the total number of students. Girls come first in the ratio.`:`Girls come first, boys second.`,
+   sol:`<div>${whole?`Total students: ${g} + ${bo} = ${g+bo}. `:''}Girls to ${whole?'all students':'boys'} = <b>${ans[0]} : ${ans[1]}</b></div>${gcd(ans[0],ans[1])>1?`<div class="chk">Equivalent ratios like ${ans[0]/gcd(ans[0],ans[1])} : ${ans[1]/gcd(ans[0],ans[1])} are also right.</div>`:''}<div class="chk">This is a ${whole?'part-to-whole':'part-to-part'} ratio.</div>`})},
+ percentOf(){const p=pick([10,20,25,50,75,30,40,5,60]),base={5:20,10:10,20:5,25:4,30:10,40:5,50:2,60:5,75:4}[p],W=base*ri(3,25);const ans=W*p/100;
+   const ten=W/10;return g6({ans,q:`<p class="ask">Find the percent.</p><div class="big">${p}% of ${W}</div>`,
+   hint:p===25||p===50||p===75?`${p}% is ${p===50?'one half':p===25?'one quarter':'three quarters'}.`:`Find 10% first (divide by 10), then use it.`,
+   sol:p===25||p===50||p===75?`<div>${p}% = ${p===50?F(1,2):p===25?F(1,4):F(3,4)}</div><div>${W} ÷ ${p===50?2:4} = ${p===50?W/2:W/4}${p===75?`, × 3 = ${W*3/4}`:''}</div><div>Answer: <b>${ans}</b></div>`:`<div>10% of ${W} = ${decStr(ten)}</div><div>${p}% = ${p===5?'half of 10%':`${p/10} × 10%`} = <b>${decStr(ans)}</b></div>`})},
+ discount(){let price,p;do{price=pick([20,40,60,80,100,120,36,48,150,200,90]);p=pick([10,20,25,50,30])}while((price*p)%100);const off=price*p/100;
+   return g6({ans:price-off,pre:'$',q:`<p class="word">A hoodie costs <b>$${price}</b>. It is on sale for <b>${p}% off</b>. What is the sale price?</p>`,
+   hint:`First find ${p}% of $${price}. That is how much you save. Then subtract it.`,
+   sol:`<div>${p}% of $${price} = $${off} (the discount)</div><div>$${price} − $${off} = <b>$${price-off}</b></div>`})},
+ pctConvert(){const [n,d]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,10],[7,10],[9,20],[13,20],[7,25],[11,50],[1,10],[3,20]]);const p=n*100/d;
+   return g6({ans:p,unit:'%',q:`<p class="ask">Write the fraction as a percent.</p><div class="big">${F(n,d)} =</div>`,
+   hint:`Percent means “out of 100”. What do you multiply ${d} by to make 100?`,
+   sol:`<div>${d} × ${100/d} = 100, so multiply the top by ${100/d} too.</div><div>${F(n,d)} = ${F(p,100)} = <b>${p}%</b></div><div class="chk">As a decimal: ${decStr(p/100)}</div>`})},
+ decMul(){const tenths=R()<.55,a=tenths?ri(11,99)/10:ri(101,499)/100,b=ri(2,9),A=Math.round(a*(tenths?10:100)),ans=+(a*b).toFixed(4);
+   return g6({kind:'dec',ans,q:`<p class="ask">Multiply.</p><div class="big">${decStr(a)} × ${b}</div>`,
+   hint:`Multiply as if there were no decimal point, then put the point back. Estimate to check.`,
+   sol:`<div>Ignore the decimal point: ${A} × ${b} = ${A*b}</div><div>${decStr(a)} has ${tenths?'1 decimal place':'2 decimal places'}, so the answer does too: <b>${decStr(ans)}</b></div><div class="chk">Estimate: ${Math.round(a)} × ${b} = ${Math.round(a)*b}, close ✓</div>`})},
+ decDiv(){const d=ri(2,9),q=ri(2,99)/10,n=+(q*d).toFixed(4);
+   return g6({kind:'dec',ans:q,q:`<p class="ask">Divide.</p><div class="big">${decStr(n)} ÷ ${d}</div>`,
+   hint:`Think of ${decStr(n)} as ${Math.round(n*10)} tenths. Divide the tenths by ${d}.`,
+   sol:`<div>${decStr(n)} = ${Math.round(n*10)} tenths</div><div>${Math.round(n*10)} ÷ ${d} = ${Math.round(q*10)} tenths</div><div>${Math.round(q*10)} tenths = <b>${decStr(q)}</b></div><div class="chk">Check: ${decStr(q)} × ${d} = ${decStr(n)} ✓</div>`})},
+ trapezoid(){let a,b,h;do{a=ri(3,9);b=ri(a+2,15);h=ri(3,9)}while(((a+b)*h)%2);
+   const x0=30,y0=165,W=270,H=120,top=W*a/b,off=(W-top)/2+ri(-25,25),A=[x0,y0],B=[x0+W,y0],C=[x0+off+top,y0-H],D=[x0+off,y0-H];
+   let g=`<path class="g-fill" d="M${A} L${B} L${C} L${D} Z"/>`+ln(D,[D[0],y0],'g-dash')+sq(D[0],y0,0,10)+tx([(D[0]+C[0])/2,y0-H-14],a+' cm','g-lbl')+tx([x0+W/2,y0+20],b+' cm','g-lbl')+tx([D[0]+8,y0-H/2],h+' cm','g-lbl2','start');
+   return g6({ans:(a+b)*h/2,unit:'cm²',q:`<p class="ask">Find the area of the trapezoid. The dashed line is the height.</p>${svg(330,195,g,'a trapezoid with two parallel sides and a height')}`,
+   hint:`Add the two parallel sides, multiply by the height, then divide by 2.`,
+   sol:`<div>Area of a trapezoid = <b>(top + bottom) × height ÷ 2</b></div><div>(${a} + ${b}) × ${h} = ${a+b} × ${h} = ${(a+b)*h}</div><div>${(a+b)*h} ÷ 2 = <b>${(a+b)*h/2} cm²</b></div><div class="chk">Why: two copies of the trapezoid fit together to make a parallelogram with base ${a+b} cm and height ${h} cm. The trapezoid is half of it.</div>`})},
+ angleKind(){const kind=pick(['Acute','Right','Obtuse','Straight','Reflex','Reflex','Obtuse','Acute']);
+   const A=kind==='Acute'?ri(4,14)*5:kind==='Right'?90:kind==='Obtuse'?ri(22,34)*5:kind==='Straight'?180:ri(40,66)*5;
+   const V=[165,105];let g=ln(V,P(...V,140,0))+ln(V,P(...V,130,A))+(A===90?sq(...V,0,20):arc(...V,32,0,A))+dot(V);
+   return g6({kind:'choice',opts:['Acute','Right','Obtuse','Straight','Reflex'],ans:kind,q:`<p class="ask">What kind of angle is marked by the pink arc?</p>${svg(330,210,g,'an angle')}`,
+   hint:`Compare with 90° (a corner) and 180° (a straight line). Is the arc bigger than a straight line?`,
+   sol:`<div>This angle is ${A}°, so it is <b>${kind.toLowerCase()}</b>.</div><div class="chk">Acute: less than 90°. Right: 90°. Obtuse: 90°–180°. Straight: 180°. <b>Reflex: more than 180°</b>.</div>`})},
+ bigNum(){let s=String(ri(1,9));for(let i=1;i<10;i++)s+=ri(0,9);const n=+s;let i;do{i=ri(0,3)}while(s[i]==='0');
+   const pv=10**(s.length-1-i),val=+s[i]*pv,names={9:'billions',8:'hundred millions',7:'ten millions',6:'millions'};
+   const shown=s.split('').map((c,k)=>k===i?`<b class="hl">${c}</b>`:c);let out='',cnt=0;for(let k=shown.length-1;k>=0;k--){out=shown[k]+out;cnt++;if(cnt%3===0&&k>0)out=' '+out}
+   return g6({ans:val,q:`<p class="ask">What is the <b>value</b> of the highlighted digit?</p><div class="big">${out}</div>`,
+   hint:`Count the groups of three from the right: ones, thousands, millions, billions.`,
+   sol:`<div>The ${s[i]} is in the <b>${names[s.length-1-i]}</b> place.</div><div>${s[i]} × ${sp(pv)} = <b>${sp(val)}</b></div>`})},
+ pattern(){const a=ri(2,7),first=ri(a+1,a+9),b=first-a,k=ri(12,30),seq=[1,2,3,4].map(n=>a*n+b);
+   return g6({ans:a*k+b,q:`<p class="ask">Look at the pattern. What is the <b>${k}th</b> term?</p><div class="big">${seq.join(', ')}, …</div>`,
+   hint:`How much does it go up each time? Use that to write a rule like “× ${a} and then add something”.`,
+   sol:`<div>It goes up by ${a} each time, so the rule starts with ${a}n.</div><div>${a} × 1 = ${a}, but the first term is ${first}, so add ${b}: rule <b>${a}n + ${b}</b></div><div>Term ${k}: ${a} × ${k} + ${b} = <b>${a*k+b}</b></div>`})},
+ equation(){const t=ri(0,2),x=ri(3,25);let e,s,ans=x;
+   if(t===0){const c=ri(2,9);e=`${c}x = ${c*x}`;s=`Divide both sides by ${c}: x = ${c*x} ÷ ${c} = <b>${x}</b>`}
+   else if(t===1){const c=ri(4,40);e=`x + ${c} = ${x+c}`;s=`Subtract ${c} from both sides: x = ${x+c} − ${c} = <b>${x}</b>`}
+   else{const c=ri(3,20);e=`x − ${c} = ${x}`;s=`Add ${c} to both sides: x = ${x} + ${c} = <b>${x+c}</b>`;ans=x+c}
+   return g6({ans,q:`<p class="ask">Solve for <b>x</b>.</p><div class="big">${e}</div>`,hint:`Keep the equation balanced: do the opposite operation to both sides.`,
+   sol:`<div>${s}</div><div class="chk">Check by putting your answer back in for x.</div>`})},
+ volume(){const l=ri(2,9),w=ri(2,8),h=ri(2,7);return g6({ans:l*w*h,unit:'cm³',q:`<p class="word">A box is shaped like a rectangular prism. It is <b>${l} cm</b> long, <b>${w} cm</b> wide and <b>${h} cm</b> high. What is its volume?</p>`,
+   hint:`Volume = length × width × height. How many 1 cm cubes fit on the bottom layer? How many layers?`,
+   sol:`<div>Bottom layer: ${l} × ${w} = ${l*w} cubes</div><div>${h} layers: ${l*w} × ${h} = <b>${l*w*h} cm³</b></div>`})}
+};
+const G6_TYPES=Object.keys(G6);
+function grade6(t){return G6[t||pick(G6_TYPES)]()}
+
+/* ---------- Complex problem solving: multi-step, steps revealed only when needed ---------- */
+const money=n=>Number.isInteger(n)?String(n):n.toFixed(2);
+const PS=[
+ ()=>{const n=ri(4,9),p=ri(18,35),m=ri(5,12),c=ri(3,8),A=n*p,B=m*c,X=Math.ceil((A+B+15)/100)*100;return {ans:X-A-B,pre:'$',
+   q:`The hockey team buys <b>${n} jerseys</b> for <b>$${p}</b> each and <b>${m} pucks</b> for <b>$${c}</b> each. The coach pays with <b>$${X}</b>. How much change does the coach get?`,
+   steps:[{p:`How much do the jerseys cost?`,ans:A,pre:'$'},{p:`How much do the pucks cost?`,ans:B,pre:'$'},{p:`What is the total cost?`,ans:A+B,pre:'$'}]}},
+ ()=>{const s=ri(68,140),t=ri(3,7),c=pick([24,30,36]),b=pick([150,180,210,240]),tot=s+t,buses=Math.ceil(tot/c);return {ans:buses*b,pre:'$',
+   q:`<b>${s} students</b> and <b>${t} teachers</b> are going on a field trip. Each bus holds <b>${c} people</b> and costs <b>$${b}</b>. How much will the buses cost?`,
+   steps:[{p:`How many people are going?`,ans:tot,unit:'people'},{p:`How many buses are needed? (Everyone needs a seat!)`,ans:buses,unit:'buses'}]}},
+ ()=>{const dz=ri(6,12),sold=ri(20,dz*12-25),left=dz*12-sold;return {ans:Math.floor(left/6),unit:'bags',
+   q:`For the bake sale, Mia's family made <b>${dz} dozen</b> cookies. They sold <b>${sold}</b>. They want to put the leftover cookies into bags of <b>6</b>. How many <b>full</b> bags can they make?`,
+   steps:[{p:`How many cookies did they make? (1 dozen = 12)`,ans:dz*12,unit:'cookies'},{p:`How many cookies are left?`,ans:left,unit:'cookies'}]}},
+ ()=>{const C=pick([249,329,385,450]),h=ri(40,120),w=pick([15,20,25,30]),need=C-h;return {ans:Math.ceil(need/w),unit:'weeks',
+   q:`A bike costs <b>$${C}</b>. Noah has saved <b>$${h}</b>. He saves <b>$${w}</b> every week. How many more weeks until he can buy the bike?`,
+   steps:[{p:`How much more money does Noah need?`,ans:need,pre:'$'},{p:`${need} ÷ ${w} = ? (write the number of full weeks)`,ans:Math.floor(need/w),unit:'weeks'}]}},
+ ()=>{const r=ri(18,35),d=ri(4,9),P=r*d+ri(60,180),left=P-r*d;return {ans:Math.ceil(left/r),unit:'days',
+   q:`A book has <b>${P}</b> pages. Ava reads <b>${r}</b> pages a day. She has read for <b>${d}</b> days. If she keeps reading ${r} pages a day, how many more days will it take her to finish?`,
+   steps:[{p:`How many pages has she read so far?`,ans:r*d,unit:'pages'},{p:`How many pages are left?`,ans:left,unit:'pages'}]}},
+ ()=>{const L=ri(8,25),W=ri(5,15),f=ri(6,14),per=2*(L+W);return {ans:per*f,pre:'$',
+   q:`A rectangular garden is <b>${L} m</b> long and <b>${W} m</b> wide. Fencing costs <b>$${f} per metre</b>. How much will it cost to put a fence all the way around?`,
+   steps:[{p:`What is the perimeter of the garden?`,ans:per,unit:'m'}]}},
+ ()=>{const L=ri(4,8),W=ri(3,6),cl=2,c=ri(15,30),area=L*W-cl*cl;return {ans:area*c,pre:'$',
+   q:`A bedroom is <b>${L} m</b> by <b>${W} m</b>. There is a closet <b>2 m by 2 m</b> in the corner that does not need carpet. Carpet costs <b>$${c} per square metre</b>. How much does the carpet cost?`,
+   steps:[{p:`What is the area of the whole room?`,ans:L*W,unit:'m²'},{p:`What is the area that needs carpet (without the closet)?`,ans:area,unit:'m²'}]}},
+ ()=>{const sh=pick([15,20,30,45]),sm=pick([0,15,30]),len=ri(65,110),d=ri(3,6);const end=60*4+sh+len;const st=`4:${String(sh).padStart(2,'0')}`;
+   return {ans:len*d,unit:'minutes',q:`Stella's swim practice starts at <b>${st}</b> and ends at <b>${Math.floor(end/60)}:${String(end%60).padStart(2,'0')}</b>. She goes <b>${d} days</b> a week. How many minutes does she practise each week?`,
+   steps:[{p:`How long is one practice, in minutes?`,ans:len,unit:'minutes'}]}},
+ ()=>{const k=ri(14,30),e=pick([2,3]),p=pick([14,16,18,21]),sl=k*e,pz=Math.ceil(sl/8);return {ans:pz*p,pre:'$',
+   q:`<b>${k} kids</b> are coming to a pizza party. Each kid will eat <b>${e} slices</b>. Each pizza has <b>8 slices</b> and costs <b>$${p}</b>. How much will the pizzas cost?`,
+   steps:[{p:`How many slices are needed?`,ans:sl,unit:'slices'},{p:`How many pizzas must they order?`,ans:pz,unit:'pizzas'}]}},
+ ()=>{const X=pick([9,10,11,12]),Y=pick([4,5]),n=12;const A=n/3*X,B=n*Y;if(A===B)return PS[9]();return {ans:Math.abs(A-B),pre:'$',
+   q:`Store A sells juice boxes at <b>3 packs for $${X}</b>. Store B sells them for <b>$${Y} per pack</b>. You need <b>12 packs</b>. How much money do you save by buying at the cheaper store?`,
+   steps:[{p:`How much do 12 packs cost at Store A?`,ans:A,pre:'$'},{p:`How much do 12 packs cost at Store B?`,ans:B,pre:'$'}]}},
+ ()=>{const N=8*ri(3,4),w=N*3/8,b=N/4;return {ans:N-w-b,unit:'students',
+   q:`There are <b>${N} students</b> in a class. ${F(3,8)} of them walk to school and ${F(1,4)} take the bus. The rest get a ride in a car. How many students get a ride?`,
+   steps:[{p:`How many students walk?`,ans:w,unit:'students'},{p:`How many take the bus?`,ans:b,unit:'students'}]}},
+ ()=>{const a=pick([12,16,20,24]),w=ri(5,12),sp4=a/4;return {ans:(a-sp4)*w,pre:'$',
+   q:`Leo gets <b>$${a}</b> allowance every week. He spends ${F(1,4)} of it and saves the rest. How much will he save in <b>${w} weeks</b>?`,
+   steps:[{p:`How much does he spend each week?`,ans:sp4,pre:'$'},{p:`How much does he save each week?`,ans:a-sp4,pre:'$'}]}},
+ ()=>{const R0=ri(18,32),S0=ri(20,40),cap=R0*S0,sold=cap-ri(35,190);return {ans:cap-sold,unit:'seats',
+   q:`An arena has <b>${R0} rows</b> with <b>${S0} seats</b> in each row. <b>${sp(sold)}</b> tickets were sold for tonight's game. How many seats are empty?`,
+   steps:[{p:`How many seats are in the arena?`,ans:cap,unit:'seats'}]}},
+ ()=>{const D=100*ri(3,9),L=pick([6,7,8,9]),g=pick([2,3]),lit=D/100*L;return {ans:lit*g,pre:'$',
+   q:`A family drives <b>${D} km</b> to visit Grandma. Their car uses <b>${L} litres</b> of gas every <b>100 km</b>. Gas costs about <b>$${g} per litre</b>. About how much will the gas cost?`,
+   steps:[{p:`How many groups of 100 km are in ${D} km?`,ans:D/100,unit:'groups'},{p:`How many litres of gas will they use?`,ans:lit,unit:'L'}]}},
+ ()=>{const f=pick([200,240,300,360]),M=pick([36,48,60,72]);return {ans:f/2*M/12,unit:'g',
+   q:`A recipe makes <b>24 muffins</b> and uses <b>${f} g</b> of flour. How much flour do you need to make <b>${M} muffins</b>?`,
+   steps:[{p:`How much flour is needed for 12 muffins?`,ans:f/2,unit:'g'},{p:`How many groups of 12 muffins are in ${M}?`,ans:M/12,unit:'groups'}]}},
+ ()=>{let price,p;do{price=pick([40,60,80,120]);p=pick([25,50,20,10])}while((price*p)%100);const off=price*p/100,n=ri(2,4);return {ans:(price-off)*n,pre:'$',
+   q:`Winter jackets are <b>${p}% off</b>. The regular price is <b>$${price}</b>. Mom buys <b>${n} jackets</b>. How much does she pay?`,
+   steps:[{p:`How much is the discount on one jacket?`,ans:off,pre:'$'},{p:`What is the sale price of one jacket?`,ans:price-off,pre:'$'}]}},
+ ()=>{const sh=ri(4,6),b=ri(24,40),n=ri(10,30),s=ri(5,8);let tot=sh*b+n;while(tot%s)tot++;const add=tot-sh*b;return {ans:tot/s,unit:'books',
+   q:`A classroom library has <b>${sh} shelves</b> with <b>${b} books</b> on each. The class gets <b>${add} new books</b>. The teacher puts all the books on <b>${s} new shelves</b> with the same number on each. How many books go on each shelf?`,
+   steps:[{p:`How many books were there before?`,ans:sh*b,unit:'books'},{p:`How many books are there now?`,ans:tot,unit:'books'}]}},
+ ()=>{const l=[ri(8,16),ri(8,16),ri(8,16)],T=pick([1500,2000]),m=(l[0]+l[1]+l[2])*25;return {ans:T-m,unit:'m',
+   q:`The pool is <b>25 m</b> long. Stella swims <b>${l[0]}</b> lengths on Monday, <b>${l[1]}</b> on Wednesday and <b>${l[2]}</b> on Friday. Her goal is <b>${sp(T)} m</b> this week. How many more metres does she need to swim?`,
+   steps:[{p:`How many lengths did she swim altogether?`,ans:l[0]+l[1]+l[2],unit:'lengths'},{p:`How many metres is that?`,ans:m,unit:'m'}]}},
+ ()=>{const r=ri(4,9),c=3*ri(3,8),tot=r*c;return {ans:tot-tot/3,unit:'plants',
+   q:`A garden has <b>${r} rows</b> of tomato plants with <b>${c}</b> plants in each row. ${F(1,3)} of the plants are cherry tomatoes. How many plants are <b>not</b> cherry tomatoes?`,
+   steps:[{p:`How many tomato plants are there?`,ans:tot,unit:'plants'},{p:`How many are cherry tomatoes?`,ans:tot/3,unit:'plants'}]}},
+ ()=>{const L=ri(4,9),H=pick([2,3]),cov=10,area=L*H,need=area*2;return {ans:Math.ceil(need/cov),unit:'cans',
+   q:`A wall is <b>${L} m</b> wide and <b>${H} m</b> high. It needs <b>2 coats</b> of paint. One can of paint covers <b>10 m²</b>. How many cans should they buy?`,
+   steps:[{p:`What is the area of the wall?`,ans:area,unit:'m²'},{p:`How many square metres must be painted for 2 coats?`,ans:need,unit:'m²'}]}},
+ ()=>{const [c,w]=pick([[2,5],[1,3],[1,4],[2,3],[3,5]]),k=ri(3,7),T=(c+w)*k;return {ans:c*k,unit:'cups',
+   q:`Juice is made with <b>${c} cup${c>1?'s':''} of concentrate</b> for every <b>${w} cups of water</b>. You want to make <b>${T} cups</b> of juice. How many cups of concentrate do you need?`,
+   steps:[{p:`How many cups of juice does one batch make?`,ans:c+w,unit:'cups'},{p:`How many batches do you need?`,ans:k,unit:'batches'}]}},
+ ()=>{const a=pick([14,15,16,18]),c=pick([8,9,10,11]),X=100;return {ans:X-2*a-3*c,pre:'$',
+   q:`Science centre tickets cost <b>$${a}</b> for adults and <b>$${c}</b> for kids. A family of <b>2 adults and 3 kids</b> pays with a <b>$100</b> bill. How much change do they get?`,
+   steps:[{p:`How much do the adult tickets cost?`,ans:2*a,pre:'$'},{p:`How much do the kids' tickets cost?`,ans:3*c,pre:'$'},{p:`What is the total?`,ans:2*a+3*c,pre:'$'}]}},
+ ()=>{const g=pick([6,7,8]),d=7;return {ans:g*250*d,unit:'mL',
+   q:`Doctors say kids should drink about <b>${g} glasses</b> of water a day. One glass holds <b>250 mL</b>. How many millilitres is that in <b>one week</b>?`,
+   steps:[{p:`How many mL is that in one day?`,ans:g*250,unit:'mL'}]}},
+ ()=>{const p=pick([3,4,5]),h=ri(2,4);const earn=p*h*2,pk=pick([5,6,8,10].filter(x=>x<=earn));return {ans:Math.floor(earn/pk),unit:'packs',
+   q:`Emma walks the neighbour's dog. She earns <b>$${p} an hour</b>. She walks the dog <b>${h} hours</b> on Saturday and <b>${h} hours</b> on Sunday. Hockey card packs cost <b>$${pk}</b> each. How many packs can she buy with the money she earned?`,
+   steps:[{p:`How many hours does she work altogether?`,ans:h*2,unit:'hours'},{p:`How much money does she earn?`,ans:earn,pre:'$'}]}}
+];
+function solveSteps(o){const f=v=>`${v.pre||''}${typeof v.ans==='number'&&v.ans>=1000?sp(v.ans):money(v.ans)}${v.unit?' '+v.unit:''}`;
+  return `<div><b>Plan:</b> find what you need first, then use it.</div>${o.steps.map((s,i)=>`<div><b>Step ${i+1}.</b> ${s.p} → <b>${f(s)}</b></div>`).join('')}<div><b>Answer:</b> ${f(o)}</div>`}
+function probSolve(i){const g=i==null?pick(PS):PS[i];const o=g();
+  return {topic:'ps',kind:'multi',ans:o.ans,pre:o.pre,unit:o.unit,steps:o.steps,q:`<p class="word">${o.q}</p>`,
+    hint:`Read it twice. What does the question ask? What do you need to find first? Use the steps below if you need them.`,
+    sol:solveSteps(o)+`<div class="chk">Does your answer make sense? Check it against the story.</div>`}}
+
 const TOPICS={mul:{name:'Multiplication',sub:'3-digit × 1-digit and 2-digit',icon:'×',color:'t-mul',make:()=>R()<.4?mul1():mul2()},
   div:{name:'Division',sub:'4-digit ÷ 1-digit, 3-digit ÷ 2-digit',icon:'÷',color:'t-div',make:div},
   frac:{name:'Fractions',sub:'add, subtract, compare, simplify',icon:'½',color:'t-frac',make:()=>frac()},
   geo:{name:'Shapes & angles',sub:'angles, triangles, area',icon:'∠',color:'t-geo',make:()=>geo()},
   word:{name:'Word problems',sub:'read, think, solve',icon:'✎',color:'t-word',make:()=>word()},
   think:{name:'Explain your thinking',sub:'write why, then compare',icon:'?',color:'t-think',make:()=>think()},
-  unit1:{name:'Numbers to 1 000 000',sub:'Unit 1 test practice',icon:'#',color:'t-word',make:()=>u1(pick(U1_TYPES))}};
+  unit1:{name:'Numbers to 1 000 000',sub:'Unit 1 test practice',icon:'#',color:'t-word',make:()=>u1(pick(U1_TYPES))},
+  mental:{name:'Mental math',sub:'strategies, no paper',icon:'✱',color:'t-mental',make:()=>mental()},
+  ps:{name:'Multi-step problems',sub:'plan, solve in steps, check',icon:'⇢',color:'t-ps',make:()=>probSolve()},
+  g6:{name:'Grade 6 preview',sub:'ratios, percents, order of operations',icon:'6',color:'t-g6',make:()=>grade6()}};
 
 // each list is walked in a fixed shuffled order, so every story is used once before any repeats
 function dayIndex(str){const [y,m,d]=str.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)}
@@ -715,17 +944,22 @@ function cycle(n,count,day,salt){const r=rng(hash('order-'+salt)),o=[...Array(n)
   for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
   return Array.from({length:count},(_,k)=>o[(day*count+k)%n])}
 function dailySet(dateStr){R=rng(hash('daily-'+dateStr));const day=dayIndex(dateStr);
-  const set=[mul1(),mul2(),mul2(),divA(),divB(),divB(),
-    ...cycle(fracTypes.length,3,day,'frac').map(i=>frac(fracTypes[i])),
-    ...cycle(GEO_TYPES.length,3,day,'geo').map(i=>geo(GEO_TYPES[i])),
-    ...cycle(words.length,2,day,'word').map(i=>word(i)),
-    ...cycle(thinks.length,2,day,'think').map(i=>think(i))];
+  const set=[...cycle(MENTAL_TYPES.length,3,day,'mental').map(i=>mental(MENTAL_TYPES[i])),
+    mul2(),divB(),
+    ...cycle(fracTypes.length,2,day,'frac').map(i=>frac(fracTypes[i])),
+    ...cycle(GEO_TYPES.length,2,day,'geo').map(i=>geo(GEO_TYPES[i])),
+    ...cycle(G6_TYPES.length,3,day,'g6').map(i=>grade6(G6_TYPES[i])),
+    ...cycle(PS.length,3,day,'ps').map(i=>probSolve(i)),
+    ...cycle(thinks.length,1,day,'think').map(i=>think(i))];
   R=Math.random;return set}
 function topicSet(t){R=Math.random;const sh=a=>[...a].sort(()=>R()-.5);
   if(t==='frac')return sh(fracTypes).map(x=>frac(x));
   if(t==='geo')return sh(GEO_TYPES).slice(0,10).map(x=>geo(x));
   if(t==='word')return sh([...words.keys()]).slice(0,8).map(i=>word(i));
   if(t==='think')return sh([...thinks.keys()]).slice(0,8).map(i=>think(i));
+  if(t==='mental')return sh(MENTAL_TYPES).slice(0,10).map(x=>mental(x));
+  if(t==='g6')return sh(G6_TYPES).slice(0,10).map(x=>grade6(x));
+  if(t==='ps')return sh([...PS.keys()]).slice(0,6).map(i=>probSolve(i));
   return Array.from({length:10},()=>TOPICS[t].make())}
 
 /* ---------- storage (this device only) ---------- */
@@ -734,7 +968,7 @@ function saveLog(l){try{localStorage.setItem('mathLog',JSON.stringify(l))}catch(
 function getLimit(){try{const v=localStorage.getItem('mathTimer');return v==null?20:+v}catch(e){return 20}}
 function setLimit(v){try{localStorage.setItem('mathTimer',String(v))}catch(e){}}
 /* mistake notebook: missed questions are kept (across days) until answered right on the first try */
-const NOTE_KEYS=['topic','kind','ans','q','sol','hint','unit','pre','labels','opts','fa','fb','mixed','simplest','noWhole','lo','hi','mode','target'];
+const NOTE_KEYS=['steps','mental','strategy','topic','kind','ans','q','sol','hint','unit','pre','labels','opts','fa','fb','mixed','simplest','noWhole','lo','hi','mode','target'];
 function loadNotes(){try{return JSON.parse(localStorage.getItem('mathNotes')||'[]')}catch(e){return []}}
 function saveNotes(n){try{localStorage.setItem('mathNotes',JSON.stringify(n))}catch(e){}}
 function addNote(q){const notes=loadNotes();const ex=q.noteId&&notes.find(n=>n.id===q.noteId);
@@ -794,7 +1028,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
   <div class="tabpane" id="pane-daily" ${tab==='daily'?'':'hidden'}>
   <section class="panel today">
     <h2>${done?`Done today: ${done.c} out of ${done.t}. Amazing work!`:`Today's workout: 16 questions`}</h2>
-    <div class="mixline"><span class="chip">3 multiplication</span><span class="chip">3 division</span><span class="chip">3 fractions</span><span class="chip">3 shapes &amp; angles</span><span class="chip">2 word problems</span><span class="chip">2 explain</span></div>
+    <div class="mixline"><span class="chip">3 mental math</span><span class="chip">1 multiplication</span><span class="chip">1 division</span><span class="chip">2 fractions</span><span class="chip">2 shapes</span><span class="chip">3 Grade 6 challenge</span><span class="chip">3 multi-step problems</span><span class="chip">1 explain</span></div>
     <div class="timeset"><span>Time limit</span><div class="seg" id="seg">${[0,15,20,25].map(m=>`<button data-m="${m}" aria-pressed="${getLimit()===m}">${m?m+' min':'Off'}</button>`).join('')}</div></div>
     <div class="btnrow"><button class="btn" id="startDaily">${done?'Do it again':'Start'}</button></div>
   </section>
@@ -814,7 +1048,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     <div class="cal">${cells}</div>
     <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span></div></section>
   </div>
-  <p class="parent">부모님께: 하루 16문제 (곱셈 3, 나눗셈 3, 분수 3, 도형·각도 3, 문장제 2, 서술형 2). 같은 날에는 같은 문제가 나오고, 문장제와 서술형은 모든 이야기를 한 번씩 다 쓴 뒤에야 다시 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
+  <p class="parent">부모님께: 하루 16문제 (암산 3, 곱셈 1, 나눗셈 1, 분수 2, 도형 2, 6학년 미리보기 3, 여러 단계 문제 3, 서술형 1). 암산 문제는 연습장 없이 머리로 풀고, 여러 단계 문제는 틀리거나 힌트를 누르면 단계별 칸이 나타나요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
   const nf=document.getElementById('nameform');if(nf)nf.onsubmit=e=>{e.preventDefault();setName(document.getElementById('nm').value.trim());home()};
   const cn=document.getElementById('chname');if(cn)cn.onclick=()=>home(true);
   app.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setLimit(+b.dataset.m);
@@ -852,6 +1086,10 @@ function answerUI(q){
     <div class="fstack"><input class="n s" id="an" inputmode="numeric" autocomplete="off" aria-label="Numerator (top)"><div class="rule"></div><input class="n s" id="ad" inputmode="numeric" autocomplete="off" aria-label="Denominator (bottom)"></div></div>
     ${q.unit?`<span class="unit">${q.unit}</span>`:''}<label style="flex-basis:100%;font-weight:400;font-size:.85rem">${q.noWhole?'Top and bottom.':'Use the left box for a whole number if you need one.'}</label>`;
   if(q.kind==='explain')return `<label for="ax" style="flex-basis:100%;font-weight:400">Write your explanation on the scratch paper, or type it here. Use numbers, words or a drawing.</label><textarea id="ax" aria-label="Your explanation"></textarea>`;
+  if(q.kind==='dec')return `${q.pre?`<span class="unit">${q.pre}</span>`:''}<input class="n" id="a1" inputmode="decimal" autocomplete="off" aria-label="Answer">${q.unit?`<span class="unit">${q.unit}</span>`:''}`;
+  if(q.kind==='ratio')return `<div class="ratiobox"><input class="n s" id="a1" inputmode="numeric" autocomplete="off" aria-label="First number of the ratio"><span>:</span><input class="n s" id="a2" inputmode="numeric" autocomplete="off" aria-label="Second number of the ratio"></div>`;
+  if(q.kind==='multi')return `<div class="msteps" id="stepbox" hidden><div class="mtitle">Break it into steps</div>${q.steps.map((s,i)=>`<div class="mstep"><label for="s${i}"><b>Step ${i+1}.</b> ${s.p}</label><span class="mrow">${s.pre?`<span class="unit">${s.pre}</span>`:''}<input class="n st" id="s${i}" inputmode="decimal" autocomplete="off">${s.unit?`<span class="unit">${s.unit}</span>`:''}</span></div>`).join('')}</div>
+    <div class="mfinal"><label for="a1">Answer</label>${q.pre?`<span class="unit">${q.pre}</span>`:''}<input class="n" id="a1" inputmode="decimal" autocomplete="off" aria-label="Final answer">${q.unit?`<span class="unit">${q.unit}</span>`:''}</div>`;
   if(q.kind==='est')return `<label for="a1">Your estimate:</label><span class="unit">about</span><input class="n" id="a1" inputmode="numeric" autocomplete="off" aria-label="Your estimate">${q.unit?`<span class="unit">${q.unit}</span>`:''}`;
   if(q.kind==='pair')return `<label for="a1">Number 1</label><input class="n" id="a1" inputmode="numeric" autocomplete="off"><label for="a2">Number 2</label><input class="n" id="a2" inputmode="numeric" autocomplete="off">`;
   if(q.kind==='expanded')return `<input class="n wide" id="a1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 500 000 + 60 000 + 2 000 + …" aria-label="Expanded form">`;
@@ -870,14 +1108,25 @@ const SCRATCH=`<section class="panel scratch" aria-label="Scratch paper">
     <canvas id="pad"></canvas>
     <p class="padnote">Write with your finger or a stylus. Your writing stays with each question.</p>
   </section>`;
+const mentalHTML=q=>`<section class="panel mentalpanel" aria-label="Mental math"><div class="big3">✱</div><h2>Mental math: no paper!</h2>
+  <p>Picture the numbers and use a strategy. Then type your answer.</p>
+  <ul><li>Split a number into tens and ones</li><li>Double, or halve and double</li><li>Round to a friendly number, then adjust</li><li>Count up in friendly jumps</li></ul>
+  ${S&&S.locked?`<div class="stratname">Strategy: ${q.strategy}</div>`:''}</section>`;
+const sidePanel=q=>q.mental?mentalHTML(q):SCRATCH;
 const tagHTML=q=>`<div class="tag" style="background:var(--${TOPICS[q.topic].color})">${TOPICS[q.topic].icon}&nbsp; ${TOPICS[q.topic].name}</div>`;
 // keep the current question's state so Back → Forward returns to it exactly
 function drawOrder(q){const sl=[...document.querySelectorAll('#oslots div')];sl.forEach((d,i)=>{const v=S.pick[i];d.textContent=v!=null?sp(v):'';d.classList.toggle('f',v!=null)});
   document.querySelectorAll('#ochips button').forEach(b=>{b.disabled=S.pick.includes(+b.dataset.v)})}
 function snapshot(q){const vals={};app.querySelectorAll('.answer input,.answer textarea').forEach(el=>{if(el.id)vals[el.id]={v:el.value,c:el.className,ro:el.readOnly}});
   const go=document.getElementById('go'),hide={};['hintb','skipb'].forEach(id=>{const el=document.getElementById(id);hide[id]=el?el.hidden:false});
-  S.draft={q,vals,pick:Array.isArray(S.pick)?[...S.pick]:S.pick,tries:S.tries,locked:S.locked,revealed:S.revealed,fb:document.getElementById('fb').innerHTML,go:go.textContent,goHidden:go.hidden,hide}}
-function rightAns(q){if(q.kind==='int')return (q.pre||'')+(q.topic==='unit1'?sp:fmt)(q.ans)+(q.unit?' '+q.unit:'');
+  const sbx=document.getElementById('stepbox');S.draft={q,stepsOpen:!!(sbx&&!sbx.hidden),vals,pick:Array.isArray(S.pick)?[...S.pick]:S.pick,tries:S.tries,locked:S.locked,revealed:S.revealed,fb:document.getElementById('fb').innerHTML,go:go.textContent,goHidden:go.hidden,hide}}
+const numF=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[,\s$%]/g,'');if(v==='')return '';return /^\d*\.?\d+$/.test(v)?Number(v):NaN};
+const fmtA=(q,v)=>`${q.pre||''}${q.pre==='$'?money(v):(v>=1000&&Number.isInteger(v)?sp(v):String(v))}${q.unit?' '+q.unit:''}`;
+function openSteps(){const b=document.getElementById('stepbox');if(b)b.hidden=false}
+function checkSteps(q){(q.steps||[]).forEach((s,i)=>{const el=document.getElementById('s'+i);if(!el||el.readOnly)return;const v=numF('s'+i);el.classList.remove('ok','no');
+  if(v===''||v===null)return;el.classList.add(Math.abs(v-s.ans)<0.005?'ok':'no')})}
+function rightAns(q){if(q.kind==='dec'||q.kind==='multi')return fmtA(q,q.ans);
+  if(q.kind==='ratio')return `${q.ans[0]} : ${q.ans[1]}`;if(q.kind==='int')return (q.pre||'')+(q.topic==='unit1'?sp:fmt)(q.ans)+(q.unit?' '+q.unit:'');
   if(q.kind==='est')return `about ${sp(q.ans)}${q.unit?' '+q.unit:''} (anything from ${sp(q.lo)} to ${sp(q.hi)} is OK)`;
   if(q.kind==='pair')return q.mode==='diff'?`any two numbers about ${sp(q.target)} apart`:`any two numbers that add to about ${sp(q.target)}`;
   if(q.kind==='expanded')return q.ans.map(sp).join(' + ');
@@ -891,6 +1140,8 @@ function yourAns(q){const v=id=>{const el=document.getElementById(id);return el?
   if(q.kind==='frac'){const w=v('aw'),n=v('an'),d=v('ad');return (w?w+' ':'')+(n||d?F(n,d):'')}
   if(q.kind==='cmp')return `${q.fa} ${S.pick} ${q.fb}`;
   if(q.kind==='est')return v('a1')?'about '+v('a1')+(q.unit?' '+q.unit:''):'';
+  if(q.kind==='dec'||q.kind==='multi')return v('a1')?(q.pre||'')+v('a1')+(q.unit?' '+q.unit:''):'';
+  if(q.kind==='ratio')return `${v('a1')} : ${v('a2')}`;
   if(q.kind==='pair')return `${v('a1')} and ${v('a2')}`;
   if(q.kind==='expanded')return v('a1');
   if(q.kind==='order')return (S.pick||[]).map(sp).join(' &lt; ');
@@ -908,11 +1159,11 @@ function review(j){const q=S.qs[j],t=S.qs.length,r=S.res.find(x=>x.q===q)||{};
     <div class="answer"><div class="rv"><b>${lab[r.r]||''}</b>${q.kind==='explain'?(r.you?`<div>Your explanation: ${r.you}</div>`:''):`<div>Your answer: <b>${r.you||'—'}</b></div><div>Right answer: <b>${rightAns(q)}</b></div>`}</div></div>
     <div class="fb ${r.r==='miss'?'bad':'good'}"><h3>How it works</h3><div class="work">${q.sol}</div></div></section>
   <div class="btnrow">${j>0?'<button class="btn ghost small" id="rvback">← Back</button>':''}<button class="btn" id="rvnext">${j+1<S.i?'Next →':`Back to question ${S.i+1} →`}</button></div></div>
-  ${SCRATCH}</div>`;
+  ${sidePanel(q)}</div>`;
   document.getElementById('quit').onclick=home;if(clockId)tick();
   const b=document.getElementById('rvback');if(b)b.onclick=()=>{review(j-1);window.scrollTo({top:0})};
   document.getElementById('rvnext').onclick=()=>{if(j+1<S.i)review(j+1);else show();window.scrollTo({top:0})};
-  initPad(q.pad||(q.pad=[]))}
+  if(!q.mental)initPad(q.pad||(q.pad=[]))}
 function show(){const q=S.qs[S.i],t=S.qs.length;S.tries=0;S.locked=false;S.revealed=false;app.classList.add('wide');
   app.innerHTML=`
   <div class="qtop"><button class="back" id="quit">Home</button><div class="bar"><i style="width:${S.i/t*100}%"></i></div><span class="count">${S.i+1}/${t}</span><span class="clock" id="clock">⏱</span></div>
@@ -920,14 +1171,16 @@ function show(){const q=S.qs[S.i],t=S.qs.length;S.tries=0;S.locked=false;S.revea
   <section class="panel card">${tagHTML(q)}${q.q}
     <div class="answer" id="ans">${answerUI(q)}</div><p class="nudge" id="nudge" hidden></p><div id="fb"></div></section>
   <div class="btnrow">${S.i>0?'<button class="btn ghost small" id="backb">← Back</button>':''}<button class="btn" id="go">${q.kind==='explain'?'Show model answer':'Check'}</button>${q.kind==='explain'?'':'<button class="btn ghost small" id="hintb">Need a hint?</button>'}${S.i<t-1?'<button class="btn ghost small" id="skipb">Skip for now</button>':''}</div>${q.later?'<p class="padnote" style="margin:-8px 0 0">You skipped this one earlier. Give it a try now.</p>':''}</div>
-  ${SCRATCH}</div>`;
+  ${sidePanel(q)}</div>`;
   document.getElementById('quit').onclick=home;
   document.getElementById('go').onclick=act;if(clockId)tick();
   const sb=document.getElementById('skipb');
   // skip: move this question to the end of the list so it comes back after the others
   if(sb)sb.onclick=()=>{if(S.locked||S.revealed||S.tries)return;const [cur]=S.qs.splice(S.i,1);cur.later=true;S.qs.push(cur);show();window.scrollTo({top:0})};
-  const hb=document.getElementById('hintb');if(hb)hb.onclick=()=>{if(S.locked)return;const fb=document.getElementById('fb');fb.innerHTML=`<div class="fb try"><h3>Hint</h3><div>${q.hint}</div></div>`;hb.hidden=true};
-  initPad(q.pad||(q.pad=[]));
+  const hb=document.getElementById('hintb');if(hb)hb.onclick=()=>{if(S.locked)return;const fb=document.getElementById('fb');
+    if(q.kind==='multi'){openSteps();fb.innerHTML=`<div class="fb try"><h3>Hint</h3><div>Work through the steps one at a time. Each answer helps with the next one.</div></div>`}
+    else fb.innerHTML=`<div class="fb try"><h3>Hint</h3><div>${q.hint}</div></div>`;hb.hidden=true};
+  if(!q.mental)initPad(q.pad||(q.pad=[]));
   app.querySelectorAll('input.n').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')act()}));
   if(q.kind==='cmp'||q.kind==='choice')app.querySelectorAll('.cmpbtns button,.choices button').forEach(b=>b.onclick=()=>{if(S.locked)return;
     app.querySelectorAll('.cmpbtns button,.choices button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');S.pick=b.dataset.c;
@@ -939,7 +1192,7 @@ function show(){const q=S.qs[S.i],t=S.qs.length;S.tries=0;S.locked=false;S.revea
     if(d.pick){app.querySelectorAll('.cmpbtns button,.choices button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===d.pick)));const sl=document.getElementById('slot');if(sl)sl.textContent=d.pick}
     document.getElementById('fb').innerHTML=d.fb;const go=document.getElementById('go');go.textContent=d.go;go.hidden=d.goHidden;
     ['hintb','skipb'].forEach(id=>{const el=document.getElementById(id);if(el&&d.hide[id])el.hidden=true});
-    if(document.getElementById('selfY'))bindSelf(q)}
+    if(document.getElementById('selfY'))bindSelf(q);if(d.stepsOpen)openSteps()}
   if(q.kind==='order'){if(!Array.isArray(S.pick))S.pick=[];drawOrder(q);
     app.querySelectorAll('#ochips button').forEach(b=>b.onclick=()=>{if(S.locked||S.pick.length>=q.opts.length)return;S.pick.push(+b.dataset.v);drawOrder(q)});
     document.getElementById('oundo').onclick=()=>{if(S.locked)return;S.pick.pop();drawOrder(q)}}
@@ -947,6 +1200,9 @@ function show(){const q=S.qs[S.i],t=S.qs.length;S.tries=0;S.locked=false;S.revea
 }
 const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[,\s$]/g,'');if(v==='')return '';return /^\d+$/.test(v)?+v:NaN};
 function grade(q){ // returns {ok, empty, msg}
+  if(q.kind==='dec'||q.kind==='multi'){const v=numF('a1');if(v==='')return{empty:1};if(isNaN(v))return{ok:false,msg:'Use only numbers (and a decimal point if you need one).'};return{ok:Math.abs(v-q.ans)<0.005}}
+  if(q.kind==='ratio'){const a=num('a1'),b=num('a2');if(a===''||b==='')return{empty:1,msg:'Fill in both parts of the ratio.'};if(isNaN(a)||isNaN(b)||!a||!b)return{ok:false};
+    if(a*q.ans[1]!==b*q.ans[0])return{ok:false,msg:a*q.ans[0]===b*q.ans[1]?'Check the order: the first thing named goes first.':''};return{ok:true}}
   if(q.kind==='int'){const v=num('a1');if(v==='')return{empty:1};return{ok:v===q.ans}}
   if(q.kind==='divR'){const a=num('a1');let r=num('a2');if(a==='')return{empty:1};if(r==='')r=0;return{ok:a===q.ans[0]&&r===q.ans[1]}}
   if(q.kind==='est'){const v=num('a1');if(v==='')return{empty:1,msg:'Type your estimate first.'};if(isNaN(v))return{ok:false};return{ok:v>=q.lo&&v<=q.hi}}
@@ -975,18 +1231,21 @@ function act(){const q=S.qs[S.i];
       <p style="margin:12px 0 8px;font-weight:700">Does your explanation have the same big idea?</p>
       <div class="btnrow"><button class="btn small" id="selfY">Yes, it matches</button><button class="btn ghost small" id="selfN">Not yet</button></div></div>`;
     bindSelf(q);return}
+  if(q.kind==='multi')checkSteps(q);
   const g=grade(q),nud=document.getElementById('nudge'),fb=document.getElementById('fb');
   if(g.empty){nud.hidden=false;nud.textContent=g.msg||'Type your answer first.';return}
-  nud.hidden=true;const inputs=app.querySelectorAll('input.n');
+  nud.hidden=true;const inputs=q.kind==='multi'?[document.getElementById('a1')]:app.querySelectorAll('input.n');
   const hb=document.getElementById('hintb');if(hb)hb.hidden=true;const sk=document.getElementById('skipb');if(sk)sk.hidden=true;
   if(g.ok){record(q,S.tries?'second':'first',yourAns(q));lock(inputs,'ok');confetti();
     fb.innerHTML=`<div class="fb good"><h3>${S.tries?'Got it!':pick(['Correct!','Yes! Well done.','Great work!','Exactly right!','You got it!','Brilliant!'])}</h3>${g.note?`<div>${g.note}</div>`:''}<div class="work">${q.sol}</div></div>`;return}
   if(S.tries===0){S.tries=1;inputs.forEach(i=>i.classList.add('no'));
-    fb.innerHTML=`<div class="fb try"><h3>Not quite. Try once more.</h3><div>${g.msg?g.msg+' ':''}${q.hint}</div></div>`;
+    if(q.kind==='multi'){openSteps();fb.innerHTML=`<div class="fb try"><h3>Not quite. Let’s break it into steps.</h3><div>Fill in each step above. Green means the step is right. Then try your answer again.</div></div>`}
+    else fb.innerHTML=`<div class="fb try"><h3>Not quite. Try once more.</h3><div>${g.msg?g.msg+' ':''}${q.hint}</div></div>`;
     inputs.forEach(i=>i.addEventListener('input',()=>i.classList.remove('no'),{once:true}));return}
   record(q,'miss',yourAns(q));lock(inputs,'no');
   fb.innerHTML=`<div class="fb bad"><h3>Let’s look at how it works.</h3><div class="work">${q.sol}</div><div class="saved">♥ Saved to your mistake notebook. You can try it again later.</div></div>`}
-function lock(inputs,c){S.locked=true;inputs.forEach(i=>{i.readOnly=true;i.classList.remove('no');if(c)i.classList.add(c)});
+function lock(inputs,c){S.locked=true;inputs.forEach(i=>{i.readOnly=true;i.classList.remove('no');if(c)i.classList.add(c)});app.querySelectorAll('input.st').forEach(i=>i.readOnly=true);
+  const q=S.qs[S.i];if(q&&q.mental){const mp=app.querySelector('.mentalpanel');if(mp&&!mp.querySelector('.stratname'))mp.insertAdjacentHTML('beforeend',`<div class="stratname">Strategy: ${q.strategy}</div>`)}
   const go=document.getElementById('go');go.textContent=S.i+1>=S.qs.length?'See results':'Next';go.focus({preventScroll:true})}
 
 function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
