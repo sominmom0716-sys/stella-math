@@ -22,7 +22,7 @@
   --gold:#ffcf4d; --gold-ink:#5e4200; --mint:#22a888; --mint-soft:#dcf5ee;
   --bad:#d6456a; --bad-soft:#fde6ed; --shadow:#f3dcec;
   --btn-a:#e2508f; --btn-b:#8657f0; --btn-shadow:#b23b74;
-  --t-mul:#ffe1ee; --t-div:#ebe3ff; --t-frac:#dcf5ee; --t-geo:#fff0c7; --t-word:#ddefff; --t-think:#ffe8da; --t-mental:#e6f5d6; --t-g6:#e4e8ff; --t-ps:#d6f1f5; --t-circle:#fbe2f0;
+  --t-mul:#ffe1ee; --t-div:#ebe3ff; --t-frac:#dcf5ee; --t-geo:#fff0c7; --t-word:#ddefff; --t-think:#ffe8da; --t-mental:#e6f5d6; --t-g6:#e4e8ff; --t-ps:#d6f1f5; --t-circle:#fbe2f0; --t-ap:#ffe3d4;
   --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
   --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-num:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -33,14 +33,14 @@
   --gold:#f5c443; --gold-ink:#3a2900; --mint:#5fdbb7; --mint-soft:#173a31;
   --bad:#ff8aa6; --bad-soft:#45202d; --shadow:#120b19;
   --btn-a:#d4427f; --btn-b:#7448e6; --btn-shadow:#0d0812;
-  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; --t-mental:#24391a; --t-g6:#262c50; --t-ps:#163a42; --t-circle:#4a2140; color-scheme:dark}}
+  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; --t-mental:#24391a; --t-g6:#262c50; --t-ps:#163a42; --t-circle:#4a2140; --t-ap:#4a2a1e; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#1b1325; --dots:#2b2039; --card:#251a31; --ink:#f4eaff; --muted:#bba8cf; --line:#3a2b4a;
   --violet:#b39aff; --violet-soft:#33274b; --berry:#ff86b9; --berry-soft:#47223a;
   --gold:#f5c443; --gold-ink:#3a2900; --mint:#5fdbb7; --mint-soft:#173a31;
   --bad:#ff8aa6; --bad-soft:#45202d; --shadow:#120b19;
   --btn-a:#d4427f; --btn-b:#7448e6; --btn-shadow:#0d0812;
-  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; --t-mental:#24391a; --t-g6:#262c50; --t-ps:#163a42; --t-circle:#4a2140; color-scheme:dark}
+  --t-mul:#4a2238; --t-div:#33284f; --t-frac:#173a31; --t-geo:#43381a; --t-word:#1d3247; --t-think:#45301f; --t-mental:#24391a; --t-g6:#262c50; --t-ps:#163a42; --t-circle:#4a2140; --t-ap:#4a2a1e; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
@@ -328,6 +328,16 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .sheetcard h2{font-size:1.3rem}.sheetcard p{margin:4px 0 0;max-width:52ch}
 .whybox{background:var(--card);border-left:4px solid var(--bad);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:.95rem;line-height:1.5}
 .sitem .whybox{margin:0;font-size:.88rem}
+.sitem .g-lbl,.sitem .g-lbl2,.sitem .g-lbl3{font-size:29px}
+.gridl{stroke:var(--violet);stroke-width:1.2;opacity:.55}
+.walk{fill:none;stroke:var(--berry);stroke-width:3;stroke-dasharray:8 6}
+.g-muted{fill:var(--muted);font:700 15px var(--f-num)}
+.g-lbl3{fill:var(--ink);font:700 16px var(--f-num)}
+.half-box{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:7 5}
+.half-tri{fill:var(--berry-soft);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fcard{background:var(--gold);color:var(--gold-ink);border-radius:16px;padding:12px 14px;font-family:var(--f-num);font-weight:700;display:flex;flex-direction:column;gap:2px}
+.fcard h3{font-family:var(--f-display);font-size:1.1rem;margin-bottom:4px}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -1090,10 +1100,6 @@ function circleQ(lv){return CGEN[lv]()}
 function loadCircle(){try{return JSON.parse(localStorage.getItem('mathCircle')||'{}')}catch(e){return {}}}
 function saveCircle(c){try{localStorage.setItem('mathCircle',JSON.stringify(c))}catch(e){}}
 function circleDone(){const c=loadCircle();return !!(c.passed&&c.passed[6])}
-function circleUnlocked(n){const c=loadCircle();return !!c.lesson&&(n===1||!!(c.passed&&c.passed[n-1]))}
-function startLevel(n){if(!circleUnlocked(n))return;R=Math.random;const L=CIRCLE_LEVELS[n-1];
-  start(Array.from({length:L.need},()=>circleQ(n)),'circleL'+n);S.gen=()=>circleQ(n);S.need=L.need;S.level=n}
-
 // pizza-style pictures: crust = the edge (the line all the way around the outside)
 function pizzaSVG(show){const cx=show==='parts'?110:150,cy=110,R=80;let g=`<circle class="pz" cx="${cx}" cy="${cy}" r="${R}"/>`+[[-35,45],[30,-50],[40,42],[-45,-40],[0,0]].map(([x,y])=>`<circle class="pz-dot" cx="${cx+x*.9}" cy="${cy+y*.9}" r="7"/>`).join('').replace(/<circle class="pz-dot" cx="150" cy="110" r="7"\/>/,'')+`<circle class="pz-crust" cx="${cx}" cy="${cy}" r="${R}"/>`;
   if(show==='parts'){g+=dot([cx,cy])+`<circle class="g-dot" cx="${cx}" cy="${cy}" r="6"/>`+ln([cx+5,cy-5],[cx+R+20,cy-R+14],'c-br')+tx([cx+R+24,cy-R+10],'centre: the middle dot','g-lbl','start')+ln(P(cx,cy,R+6,-20),[cx+R+24,cy+R-10],'c-br')+tx([cx+R+26,cy+R-2],'edge: the crust,','g-lbl2','start')+tx([cx+R+26,cy+R+16],'the line all the way around','g-small','start')}
@@ -1153,28 +1159,6 @@ const LESSON=[
    <p>Area is always in <b>square units</b> (cm², m²), because it counts squares.</p>
    <p><b>Estimate to check:</b> the area is always a bit more than 3 × r × r.</p>`,
   check:{q:'A circle has r = 3 cm. Which answer is right?',opts:['18.84 cm²','28.26 cm²','113.04 cm²'],ans:'28.26 cm²',why:'3 × 3 = 9, and 3.14 × 9 = 28.26 cm². (18.84 used r × 2, and 113.04 used the diameter.)'}}];
-function circleLesson(i){stopClock();app.classList.remove('wide');window.scrollTo({top:0});const c=loadCircle(),pg=LESSON[i],seen=c.lesson||(c.lessonPage||0)>i;
-  app.innerHTML=`<div class="qtop"><button class="back" id="lhome">Home</button><div class="bar"><i style="width:${(i+1)/LESSON.length*100}%"></i></div><span class="count">${i+1}/${LESSON.length}</span></div>
-  <section class="panel card lesson"><div class="tag" style="background:var(--t-circle)">○&nbsp; Circle area · Lesson</div><h2>${pg.t}</h2>${pg.html()}
-   <div class="lcheck"><h3>Quick check</h3><p>${pg.check.q}</p><div class="choices">${pg.check.opts.map(o=>`<button type="button" data-c="${escH(o)}">${o}</button>`).join('')}</div><div id="lfb"></div></div></section>
-  <div class="btnrow">${i>0?'<button class="btn ghost" id="lprev">← Back</button>':''}<button class="btn" id="lnext" ${seen?'':'disabled'}>${i===LESSON.length-1?(c.lesson?'Back to the circle path':'I’m ready: start Level 1'):'Next →'}</button></div>`;
-  if(pg.init)pg.init();
-  app.querySelectorAll('.lcheck button').forEach(b=>b.onclick=()=>{const ok=b.dataset.c===pg.check.ans;app.querySelectorAll('.lcheck button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-    document.getElementById('lfb').innerHTML=`<div class="fb ${ok?'good':'try'}"><h3>${ok?'Yes!':'Not quite.'}</h3><div>${ok?pg.check.why:'Read the page again and try another answer.'}</div></div>`;
-    if(ok){document.getElementById('lnext').disabled=false;const cc=loadCircle();cc.lessonPage=Math.max(cc.lessonPage||0,i+1);saveCircle(cc);confetti()}});
-  document.getElementById('lhome').onclick=()=>home();
-  const pv=document.getElementById('lprev');if(pv)pv.onclick=()=>circleLesson(i-1);
-  document.getElementById('lnext').onclick=()=>{if(i<LESSON.length-1)return circleLesson(i+1);const cc=loadCircle();const first=!cc.lesson;cc.lesson=true;saveCircle(cc);first?startLevel(1):home()}}
-function circlePathHTML(){const c=loadCircle(),passed=c.passed||{},stepsDone=(c.lesson?1:0)+CIRCLE_LEVELS.filter(l=>passed[l.n]).length;
-  const nextLv=CIRCLE_LEVELS.find(l=>!passed[l.n]);
-  return `<section class="panel circlehero"><div class="tag" style="background:var(--card)">○ New</div><h2>Circle area: A = πr²</h2>
-    <p>Learn why the area of a circle is π × r × r, then practise step by step. Each level unlocks when you get <b>5 right on the first try</b>.</p>
-    <div class="cprog"><div class="bar"><i style="width:${stepsDone/7*100}%"></i></div><span>${stepsDone} of 7 done</span></div>
-    ${!c.lesson?`<div class="btnrow"><button class="btn" id="clesson">Start the lesson</button></div>`:nextLv?`<div class="btnrow"><button class="btn" data-clevel="${nextLv.n}">Continue: Level ${nextLv.n}</button><button class="btn ghost small" id="clesson">Review the lesson</button></div>`:`<div class="todaynote yes">★ Circle Star! You finished every level.</div><div class="btnrow"><button class="btn ghost small" id="clesson">Review the lesson</button></div>`}</section>
-  <section class="panel cpath"><div class="cstep ${c.lesson?'done':'open'}"><span class="cnum">${c.lesson?'✓':'0'}</span><div><b>Lesson</b><small>centre, edge, radius, π, r², why A = πr²</small></div><button class="btn small ${c.lesson?'ghost':''}" id="clesson2">${c.lesson?'Review':'Start'}</button></div>
-    ${CIRCLE_LEVELS.map(l=>{const done=!!passed[l.n],open=circleUnlocked(l.n);return `<div class="cstep ${done?'done':open?'open':'locked'}"><span class="cnum">${done?'★':l.n}</span><div><b>${l.n===6?'':'Level '+l.n+': '}${l.name}</b><small>${l.sub} · ${l.need} right first try</small></div>${open?`<button class="btn small ${done?'ghost':''}" data-clevel="${l.n}">${done?'Practise again':'Start'}</button>`:'<span class="lock" aria-label="locked">🔒</span>'}</div>`}).join('')}</section>
-  ${c.lesson?`<section class="panel sheetcard"><div><h2>Homework-style sheet</h2><p>Find the area of each circle: 6 circles (a to f) with cm, m, km, mm, in, ft and mi, just like the worksheets from school.</p></div><button class="btn" id="csheet">Open a sheet</button></section>`:''}
-  <p class="parent">부모님께: 설명(7쪽, 쪽마다 확인 문제) → 1단계 반지름·지름 → 2단계 제곱 → 3단계 반지름으로 넓이 → 4단계 지름으로 넓이 → 5단계 생활 문제 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열려요. 틀리면 같은 종류 문제가 더 나와요. π는 3.14를 쓰고, 계산기 π 버튼으로 구한 답도 정답이에요. 설명을 마치면 학교 숙제처럼 원 6개(a~f)의 넓이를 한 번에 구하는 연습지도 열려요.</p>`}
 function newSheet(){const L='abcdef'.split(''),us=[...UNITS].sort(()=>Math.random()-.5);
   return L.map((l,i)=>{const g=i<3||Math.random()<.4?'r':'d',r=ri(1,12),v=g==='d'?2*r:r,u=us[i%us.length];return {l,g,v,r,u,ans:+(PI*r*r).toFixed(2),alt:Math.PI*r*r,traps:areaTraps(r,g==='d'?v:0),st:''}})}
 function circleSheet(sheet){stopClock();app.classList.add('wide');window.scrollTo({top:0});sheet=sheet||newSheet();const pad=sheet.pad||(sheet.pad=[]);
@@ -1197,17 +1181,272 @@ function circleSheet(sheet){stopClock();app.classList.add('wide');window.scrollT
   document.getElementById('snew').onclick=()=>circleSheet();
   document.getElementById('shome').onclick=()=>{try{localStorage.setItem('mathHomeTab','circle')}catch(e){}home()};
   app.querySelectorAll('[data-steps]').forEach(b=>b.onclick=()=>{save();const x=sheet[+b.dataset.steps];x.open=!x.open;circleSheet(sheet)})}
-function circleResults(){stopClock();app.classList.remove('wide');window.scrollTo({top:0});const n=S.level,L=CIRCLE_LEVELS[n-1],f=S.res.filter(x=>x.r==='first').length,tot=S.res.length,ok=f>=S.need;
-  if(ok){const c=loadCircle();c.passed=c.passed||{};c.passed[n]=true;saveCircle(c)}
-  const next=CIRCLE_LEVELS[n];
-  app.innerHTML=`<section class="panel card results"><div class="tag" style="background:var(--t-circle)">○ Circle area · ${n===6?'Challenge':'Level '+n}</div>
-    <div class="rtop">${MASCOT}<div><h2 style="font-size:1.7rem">${ok?(n===6?'Circle Star! You did it!':`Level ${n} complete!`):'Good try! Let’s review and go again.'}</h2><div class="date">${f} right on the first try · ${tot} question${tot>1?'s':''} in all</div></div></div>
-    ${ok?(next?`<div class="todaynote yes">Level ${next.n} is unlocked: ${next.name}.</div>`:`<div class="todaynote yes">★ You finished the whole circle path. Keep it fresh with the circle questions in your daily practice.</div>`)
+
+/* ---------- learning paths: lesson pages with checks → levels that unlock with mastery (shared by Circle area and Area & perimeter) ---------- */
+const PATHS={};
+const isPathMode=m=>/^(circle|ap)L\d/.test(String(m||''));
+function loadP(k){try{return JSON.parse(localStorage.getItem(PATHS[k].store)||'{}')}catch(e){return {}}}
+function saveP(k,c){try{localStorage.setItem(PATHS[k].store,JSON.stringify(c))}catch(e){}}
+function pUnlocked(k,n){const c=loadP(k);return !!c.lesson&&(n===1||!!(c.passed&&c.passed[n-1]))}
+function startPath(k,n){if(!pUnlocked(k,n))return;R=Math.random;const cfg=PATHS[k],L=cfg.levels[n-1];
+  start(Array.from({length:L.need},()=>cfg.gen(n)),k+'L'+n);S.gen=()=>cfg.gen(n);S.need=L.need;S.level=n;S.path=k}
+function goPathTab(k){try{localStorage.setItem('mathHomeTab',k)}catch(e){}home()}
+function pathLesson(k,i){stopClock();app.classList.remove('wide');window.scrollTo({top:0});const cfg=PATHS[k],LS=cfg.lesson,c=loadP(k),pg=LS[i],seen=c.lesson||(c.lessonPage||0)>i;
+  app.innerHTML=`<div class="qtop"><button class="back" id="lhome">Home</button><div class="bar"><i style="width:${(i+1)/LS.length*100}%"></i></div><span class="count">${i+1}/${LS.length}</span></div>
+  <section class="panel card lesson"><div class="tag" style="background:var(--${cfg.color})">${cfg.icon}&nbsp; ${cfg.name} · Lesson</div><h2>${pg.t}</h2>${pg.html()}
+   <div class="lcheck"><h3>Quick check</h3><p>${pg.check.q}</p><div class="choices">${pg.check.opts.map(o=>`<button type="button" data-c="${escH(o)}">${o}</button>`).join('')}</div><div id="lfb"></div></div></section>
+  <div class="btnrow">${i>0?'<button class="btn ghost" id="lprev">← Back</button>':''}<button class="btn" id="lnext" ${seen?'':'disabled'}>${i===LS.length-1?(c.lesson?'Back to the path':'I’m ready: start Level 1'):'Next →'}</button></div>`;
+  if(pg.init)pg.init();
+  app.querySelectorAll('.lcheck button').forEach(b=>b.onclick=()=>{const ok=b.dataset.c===pg.check.ans;app.querySelectorAll('.lcheck button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    document.getElementById('lfb').innerHTML=`<div class="fb ${ok?'good':'try'}"><h3>${ok?'Yes!':'Not quite.'}</h3><div>${ok?pg.check.why:'Read the page again and try another answer.'}</div></div>`;
+    if(ok){document.getElementById('lnext').disabled=false;const cc=loadP(k);cc.lessonPage=Math.max(cc.lessonPage||0,i+1);saveP(k,cc);confetti()}});
+  document.getElementById('lhome').onclick=()=>home();
+  const pv=document.getElementById('lprev');if(pv)pv.onclick=()=>pathLesson(k,i-1);
+  document.getElementById('lnext').onclick=()=>{if(i<LS.length-1)return pathLesson(k,i+1);const cc=loadP(k);const first=!cc.lesson;cc.lesson=true;saveP(k,cc);first?startPath(k,1):goPathTab(k)}}
+function pathHTML(k){const cfg=PATHS[k],c=loadP(k),passed=c.passed||{},LV=cfg.levels,total=LV.length+1,stepsDone=(c.lesson?1:0)+LV.filter(l=>passed[l.n]).length,nextLv=LV.find(l=>!passed[l.n]);
+  return `<section class="panel circlehero" style="background:linear-gradient(160deg,var(--${cfg.color}),var(--violet-soft))"><div class="tag" style="background:var(--card)">${cfg.icon} ${cfg.name}</div><h2>${cfg.title}</h2>
+    <p>${cfg.intro} Each level unlocks when you get <b>5 right on the first try</b>.</p>
+    <div class="cprog"><div class="bar"><i style="width:${stepsDone/total*100}%"></i></div><span>${stepsDone} of ${total} done</span></div>
+    ${!c.lesson?`<div class="btnrow"><button class="btn" data-plesson="${k}">Start the lesson</button></div>`:nextLv?`<div class="btnrow"><button class="btn" data-plevel="${k}:${nextLv.n}">Continue: ${nextLv.n===LV.length?'Challenge':'Level '+nextLv.n}</button><button class="btn ghost small" data-plesson="${k}">Review the lesson</button></div>`:`<div class="todaynote yes">★ ${cfg.star}! You finished every level.</div><div class="btnrow"><button class="btn ghost small" data-plesson="${k}">Review the lesson</button></div>`}</section>
+  <section class="panel cpath"><div class="cstep ${c.lesson?'done':'open'}"><span class="cnum">${c.lesson?'✓':'0'}</span><div><b>Lesson</b><small>${cfg.lessonSub}</small></div><button class="btn small ${c.lesson?'ghost':''}" data-plesson="${k}">${c.lesson?'Review':'Start'}</button></div>
+    ${LV.map(l=>{const done=!!passed[l.n],open=pUnlocked(k,l.n);return `<div class="cstep ${done?'done':open?'open':'locked'}"><span class="cnum">${done?'★':l.n}</span><div><b>${l.n===LV.length?'':'Level '+l.n+': '}${l.name}</b><small>${l.sub} · ${l.need} right first try</small></div>${open?`<button class="btn small ${done?'ghost':''}" data-plevel="${k}:${l.n}">${done?'Practise again':'Start'}</button>`:'<span class="lock" aria-label="locked">🔒</span>'}</div>`}).join('')}</section>
+  ${c.lesson?`<section class="panel sheetcard"><div><h2>Homework-style sheet</h2><p>${cfg.sheetText}</p></div><button class="btn" data-psheet="${k}">Open a sheet</button></section>`:''}
+  <p class="parent">${cfg.parent}</p>`}
+function bindPaths(){app.querySelectorAll('[data-plesson]').forEach(b=>b.onclick=()=>pathLesson(b.dataset.plesson,0));
+  app.querySelectorAll('[data-plevel]').forEach(b=>b.onclick=()=>{const [k,n]=b.dataset.plevel.split(':');startPath(k,+n)});
+  app.querySelectorAll('[data-psheet]').forEach(b=>b.onclick=()=>PATHS[b.dataset.psheet].sheet())}
+function pathResults(){stopClock();app.classList.remove('wide');window.scrollTo({top:0});const k=S.path,cfg=PATHS[k],n=S.level,LV=cfg.levels,f=S.res.filter(x=>x.r==='first').length,tot=S.res.length,ok=f>=S.need,last=n===LV.length;
+  if(ok){const c=loadP(k);c.passed=c.passed||{};c.passed[n]=true;saveP(k,c)}
+  const next=LV[n];
+  app.innerHTML=`<section class="panel card results"><div class="tag" style="background:var(--${cfg.color})">${cfg.icon} ${cfg.name} · ${last?'Challenge':'Level '+n}</div>
+    <div class="rtop">${MASCOT}<div><h2 style="font-size:1.7rem">${ok?(last?cfg.star+'! You did it!':`Level ${n} complete!`):'Good try! Let’s review and go again.'}</h2><div class="date">${f} right on the first try · ${tot} question${tot>1?'s':''} in all</div></div></div>
+    ${ok?(next?`<div class="todaynote yes">${next.n===LV.length?'The challenge':'Level '+next.n} is unlocked: ${next.name}.</div>`:`<div class="todaynote yes">★ You finished the whole path. Keep it fresh with these questions in your daily practice.</div>`)
       :`<div class="todaynote no">You need ${S.need} right on the first try. Look at the lesson again, then try this level once more.</div>`}</section>
-  <div class="btnrow">${ok&&next?`<button class="btn" id="cnext">Start Level ${next.n}</button>`:''}${!ok?`<button class="btn" id="cagain">Try Level ${n} again</button><button class="btn ghost" id="crev">Review the lesson</button>`:''}<button class="btn ghost" id="chome">Circle path</button></div>`;
+  <div class="btnrow">${ok&&next?`<button class="btn" id="cnext">Start ${next.n===LV.length?'the challenge':'Level '+next.n}</button>`:''}${!ok?`<button class="btn" id="cagain">Try again</button><button class="btn ghost" id="crev">Review the lesson</button>`:''}<button class="btn ghost" id="chome">Back to the path</button></div>`;
   if(ok)confetti();
-  const b=id=>document.getElementById(id);if(b('cnext'))b('cnext').onclick=()=>startLevel(n+1);if(b('cagain'))b('cagain').onclick=()=>startLevel(n);
-  if(b('crev'))b('crev').onclick=()=>circleLesson(n===1?0:n===2?3:5);b('chome').onclick=()=>{try{localStorage.setItem('mathHomeTab','circle')}catch(e){}home()}}
+  const b=id=>document.getElementById(id);if(b('cnext'))b('cnext').onclick=()=>startPath(k,n+1);if(b('cagain'))b('cagain').onclick=()=>startPath(k,n);
+  if(b('crev'))b('crev').onclick=()=>pathLesson(k,cfg.review(n));b('chome').onclick=()=>goPathTab(k)}
+// old names, kept so nothing else breaks
+function circleUnlocked(n){return pUnlocked('circle',n)}
+function startLevel(n){startPath('circle',n)}
+function circleLesson(i){pathLesson('circle',i)}
+PATHS.circle={store:'mathCircle',name:'Circle area',icon:'○',color:'t-circle',title:'Circle area: A = πr²',star:'Circle Star',
+  intro:'Learn why the area of a circle is π × r × r, then practise step by step.',lessonSub:'centre, edge, radius, π, r², why A = πr²',
+  lesson:LESSON,levels:CIRCLE_LEVELS,gen:n=>circleQ(n),sheet:()=>circleSheet(),review:n=>n===1?0:n===2?3:5,
+  sheetText:'Find the area of each circle: 6 circles (a to f) with cm, m, km, mm, in, ft and mi, just like the worksheets from school.',
+  parent:'부모님께: 설명(7쪽, 쪽마다 확인 문제) → 1단계 반지름·지름 → 2단계 제곱 → 3단계 반지름으로 넓이 → 4단계 지름으로 넓이 → 5단계 생활 문제 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열려요. 틀리면 같은 종류 문제가 더 나와요. π는 3.14를 쓰고, 계산기 π 버튼으로 구한 답도 정답이에요. 설명을 마치면 학교 숙제처럼 원 6개(a~f)의 넓이를 한 번에 구하는 연습지도 열려요.'};
+
+/* ---------- Area & perimeter: rectangles, squares, triangles, L-shapes ---------- */
+const APU=['cm','m','ft','in','mm'];
+const half=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+function rectSVG(l,w,u,o){o=o||{};const sc=Math.min(230/l,120/w);let W=Math.max(70,l*sc),H=Math.max(36,w*sc);if(o.square)H=W=Math.min(130,Math.max(W,H));const x=100+(230-W)/2,y=16;
+  let g=`<rect class="g-fill" x="${x.toFixed(1)}" y="${y}" width="${W.toFixed(1)}" height="${H.toFixed(1)}"/>`;
+  if(o.grid){for(let i=1;i<l;i++)g+=ln([x+i*W/l,y],[x+i*W/l,y+H],'gridl');for(let j=1;j<w;j++)g+=ln([x,y+j*H/w],[x+W,y+j*H/w],'gridl')}
+  if(o.walk)g+=`<rect class="walk" x="${(x-9).toFixed(1)}" y="${y-9}" width="${(W+18).toFixed(1)}" height="${(H+18).toFixed(1)}" rx="8"/>`;
+  if(!o.noLabels){g+=tx([x+W/2,y+H+(o.walk?32:22)],`${l} ${u}`,'g-lbl')+tx([x-(o.walk?18:10),y+H/2],`${w} ${u}`,'g-lbl2','end');
+    if(o.all)g+=tx([x+W/2,y-(o.walk?20:10)],`${l} ${u}`,'g-lbl')+tx([x+W+(o.walk?18:10),y+H/2],`${w} ${u}`,'g-lbl2','start')}
+  return svg(430,y+H+(o.walk?44:36),g,o.square?'a square':'a rectangle')}
+// triangle: o.kind 'right' (height is the left side) or 'acute' (dashed height inside); o.sl = slanted side label; o.sides=[left,right] labels for perimeter; o.noH hides the height
+function triSVG(b,h,u,o){o=o||{};const sc=Math.min(230/b,130/h),B=Math.max(90,b*sc),Hh=Math.max(60,h*sc),x0=100+(230-B)/2,y0=16+Hh,apx=o.kind==='right'?x0:x0+B*(o.ap||.38),apy=y0-Hh;
+  let g=`<path class="g-fill" d="M${x0} ${y0} L${(x0+B).toFixed(1)} ${y0} L${apx.toFixed(1)} ${apy} Z"/>`+tx([x0+B/2,y0+22],`${b} ${u}`,'g-lbl');
+  if(o.kind==='right'){g+=sq(x0,y0,0,12);if(!o.noH)g+=tx([x0-10,y0-Hh/2],`${h} ${u}`,'g-lbl2','end')}
+  else if(!o.noH){g+=ln([apx,apy],[apx,y0],'g-dash')+sq(apx,y0,0,10)+tx([apx+8,o.sides?y0-Hh*.2:y0-Hh/2+(o.sl?10:0)],`${h} ${u}`,'g-lbl2','start')}
+  if(o.sl)g+=tx([(x0+apx)/2-10,(y0+apy)/2],`${o.sl} ${u}`,'g-muted','end');
+  if(o.sides){if(o.kind!=='right')g+=tx([(x0+apx)/2-10,(y0+apy)/2],`${o.sides[0]} ${u}`,'g-lbl3','end');g+=tx([(x0+B+apx)/2+10,(y0+apy)/2],`${o.sides[1]} ${u}`,'g-lbl3','start')}
+  return svg(430,y0+36,g,'a triangle')}
+function LSVG(W,H,a,b,u,o){o=o||{};const sc=Math.min(230/W,150/H),w=W*sc,h=H*sc,aa=a*sc,bb=b*sc,x0=100+(230-w)/2,y0=16;
+  const pts=[[x0,y0],[x0+aa,y0],[x0+aa,y0+h-bb],[x0+w,y0+h-bb],[x0+w,y0+h],[x0,y0+h]];
+  let g=`<path class="g-fill" d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L')} Z"/>`;
+  if(o.split)g+=ln([x0+aa,y0+h-bb],[x0+aa,y0+h],'g-dash')+tx([x0+aa/2,y0+h/2],'part 1','g-small')+tx([x0+aa+(w-aa)/2,y0+h-bb/2],'part 2','g-small');
+  g+=tx([x0+w/2,y0+h+22],`${W} ${u}`,'g-lbl')+tx([x0-10,y0+h/2],`${H} ${u}`,'g-lbl2','end')+tx([x0+aa/2,y0-8],`${a} ${u}`,'g-lbl')+tx([x0+w+10,y0+h-bb/2],`${b} ${u}`,'g-lbl2','start');
+  if(o.marks)g+=tx([x0+aa+(w-aa)/2,y0+h-bb-10],'?','g-lbl3')+tx([x0+aa+12,y0+(h-bb)/2],'?','g-lbl3','start');
+  return svg(430,y0+h+36,g,'an L-shape made of two rectangles')}
+function apDiag(v,d){const k=d.k;
+  if(k==='rectP'||k==='sqP'){const l=d.l,w=d.w,P=2*(l+w);
+    if(v===l*w)return `That is the <b>area</b> (${l} × ${w}). Perimeter is the distance <b>around the outside</b>: add all 4 sides.`;
+    if(v===l+w)return `You added only <b>2 sides</b>. A ${k==='sqP'?'square':'rectangle'} has <b>4 sides</b>: ${l} + ${w} + ${l} + ${w} = ${P}.`;
+    if(v===2*l+w||v===l+2*w)return `One side is missing. Add all four: ${l} + ${w} + ${l} + ${w} = ${P}.`;
+    if(k==='rectP'&&(v===4*l||v===4*w))return `Not all the sides are the same. Two sides are ${l} and two sides are ${w}.`;
+    return `Walk around the shape and add every side: ${l} + ${w} + ${l} + ${w}.`}
+  if(k==='rectA'||k==='sqA'){const l=d.l,w=d.w;
+    if(v===2*(l+w))return `That is the <b>perimeter</b> (the distance around). Area counts the squares <b>inside</b>: ${l} × ${w}.`;
+    if(v===l+w)return `Area <b>multiplies</b>: length × width = ${l} × ${w}, not ${l} + ${w}.`;
+    if(k==='sqA'&&v===2*l)return `${l} × 2 is not the area. A square’s area is side × side: ${l} × ${l}.`;
+    if(Math.abs(v-l*w)/(l*w)<.15)return `Your method looks right. Check the multiplication ${l} × ${w} again.`;
+    return `Area of a rectangle = length × width: ${l} × ${w}.`}
+  if(k==='triA'){const b=d.b,h=d.h,sl=d.sl;
+    if(v===b*h)return `You found b × h = ${b*h}. That is the whole rectangle. The triangle is <b>half</b> of it: ½ × ${b*h}.`;
+    if(sl&&(Math.abs(v-b*sl/2)<.01||v===b*sl))return `You used the <b>slanted side</b> (${sl}). The height is the dashed line that goes <b>straight up</b> from the base: ${h}.`;
+    if(v===b+h||Math.abs(v-(b+h)/2)<.01)return `Multiply, don’t add: ½ × (${b} × ${h}).`;
+    if(v===2*b*h)return `Take <b>half</b> of ${b} × ${h}, don’t double it.`;
+    return `A = ½ × (b × h): first ${b} × ${h}, then take half.`}
+  if(k==='triP'){const s=d.s,P=s[0]+s[1]+s[2];if([s[0]+s[1],s[0]+s[2],s[1]+s[2]].includes(v))return `You added only 2 sides. A triangle has <b>3 sides</b>: ${s.join(' + ')} = ${P}.`;
+    return `Perimeter = add all 3 sides: ${s.join(' + ')}.`}
+  if(k==='missA'){const A=d.A,l=d.l;if(v===A-l)return `To go backwards from area, <b>divide</b>: ${l} × ? = ${A}, so ? = ${A} ÷ ${l}.`;if(v===A*l)return `Multiply goes forwards. To go backwards, divide: ${A} ÷ ${l}.`;
+    return `Think: ${l} × ? = ${A}. Which number times ${l} makes ${A}?`}
+  if(k==='missP'){const P=d.P,l=d.l,w=(P-2*l)/2;if(v===P-l)return `A rectangle has <b>two</b> lengths. Take away both: ${P} − ${l} − ${l} = ${P-2*l}. That is two widths, so halve it.`;
+    if(v===P-2*l)return `${P-2*l} is <b>both</b> widths together. One width is half: ${P-2*l} ÷ 2.`;if(v===P/2)return `Half the perimeter is one length + one width. Take away the length: ${P/2} − ${l}.`;
+    return `Take away both lengths (${P} − ${l} − ${l} = ${P-2*l}), then halve: ${P-2*l} ÷ 2 = ${w}.`}
+  if(k==='sqFromP'){if(v===d.P/2)return `A square has <b>4</b> equal sides, so divide by 4: ${d.P} ÷ 4.`;return `All 4 sides are the same. ${d.P} ÷ 4.`}
+  if(k==='sqFromA'){return `Find the number that times <b>itself</b> makes ${d.A}: ? × ? = ${d.A}.`}
+  if(k==='LA'){const {W,H,a,b}=d;if(v===W*H)return `That is the big rectangle, <b>with</b> the missing corner. Take the corner away, or split the L into 2 rectangles.`;
+    if(v===a*H)return `You found part 1 (${a} × ${H}). Now add part 2: ${W-a} × ${b} = ${(W-a)*b}.`;if(v===(W-a)*b)return `You found part 2. Add part 1 too: ${a} × ${H} = ${a*H}.`;
+    if(v===W+H+a+b)return `Adding the sides gives perimeter. For area, multiply: split into 2 rectangles.`;
+    return `Split the L into 2 rectangles: ${a} × ${H} and ${W-a} × ${b}, then add.`}
+  if(k==='LP'){const {W,H,a,b}=d;if(v===W+H+a+b)return `You added only the 4 labelled sides. An L-shape has <b>6 sides</b>. The 2 missing ones are ${W} − ${a} = ${W-a} and ${H} − ${b} = ${H-b}.`;
+    if(v===W*H-(W-a)*(H-b)||v===a*H+(W-a)*b)return `That is the <b>area</b>. Perimeter is the distance around: add all 6 sides.`;
+    return `Find the 2 missing sides (${W} − ${a} and ${H} − ${b}), then add all 6 sides.`}
+  return ''}
+const APQ=(lv,o)=>Object.assign({topic:'ap',level:lv,kind:'int'},o);
+function rectDims(){const sqr=R()<.25,l=ri(3,sqr?15:22),w=sqr?l:ri(2,Math.max(2,l-1));return {sqr,l,w:w===l&&!sqr?l-1:w}}
+const APGEN={
+ 1(){const {sqr,l,w}=rectDims(),u=pick(APU),P=2*(l+w),pic=R()<.65;
+   return APQ(1,{ans:P,unit:u,apd:{k:sqr?'sqP':'rectP',l,w},q:pic?`<p class="ask">Find the <b>perimeter</b> of the ${sqr?'square':'rectangle'}.</p>${rectSVG(l,w,u,{square:sqr})}`:`<p class="word">A ${sqr?'square':'rectangle'} is <b>${l} ${u}</b> long and <b>${w} ${u}</b> wide. What is its <b>perimeter</b>?</p>`,
+   hint:`Perimeter = add all the sides. A ${sqr?'square':'rectangle'} has 4 sides.`,
+   sol:`<div>Perimeter = the distance all the way <b>around</b> the outside.</div><div>${sqr?`A square has 4 equal sides: 4 × ${l} = <b>${P} ${u}</b>`:`${l} + ${w} + ${l} + ${w} = <b>${P} ${u}</b>`}</div><div class="chk">Shortcut: 2 × (${l} + ${w}) = 2 × ${l+w} = ${P}. Perimeter is a length, so the unit is ${u} (not ${u}²).</div>`})},
+ 2(){const {sqr,l,w}=rectDims(),u=pick(APU),A=l*w,pic=R()<.65;
+   return APQ(2,{ans:A,unit:u+'²',apd:{k:sqr?'sqA':'rectA',l,w},q:pic?`<p class="ask">Find the <b>area</b> of the ${sqr?'square':'rectangle'}.</p>${rectSVG(l,w,u,{square:sqr})}`:`<p class="word">A ${sqr?'square':'rectangle'} is <b>${l} ${u}</b> long and <b>${w} ${u}</b> wide. What is its <b>area</b>?</p>`,
+   hint:`Area of a rectangle: multiply length × width.`,
+   sol:`<div>Area = how many squares fit <b>inside</b>.</div><div>A = l × w = ${l} × ${w} = <b>${A} ${u}²</b></div><div class="chk">Think: ${w} rows of ${l} squares. Area is in square units: ${u}².</div>`})},
+ 3(){const c=pick(AP_STORIES),[A,B]=pick(NAMES),l=ri(6,30),w=ri(3,l-2),u=c.u,ans=c.w==='Perimeter'?2*(l+w):l*w;
+   return APQ(3,{kind:'pa',which:c.w,ans,unit:u,apd:{k:c.w==='Perimeter'?'rectP':'rectA',l,w},
+   q:`<p class="word">${c.t.replace(/\{A\}/g,A).replace('{l}',`<b>${l} ${u}</b>`).replace('{w}',`<b>${w} ${u}</b>`)}</p><p class="ask" style="font-size:1rem">First choose: is this <b>perimeter</b> or <b>area</b>? Then solve.</p>`,
+   hint:`Words like around, fence, border, frame mean perimeter. Words like cover, carpet, paint, grass, tiles mean area.`,
+   sol:`<div><b>${c.w}.</b> ${c.why}</div><div>${c.w==='Perimeter'?`${l} + ${w} + ${l} + ${w} = <b>${ans} ${u}</b>`:`A = ${l} × ${w} = <b>${ans} ${u}²</b>`}</div>`})},
+ 4(){const b=ri(4,20),h=ri(3,14),A=b*h/2,kind=R()<.4?'right':'acute',sl=kind==='acute'&&R()<.5?h+ri(1,4):0,u=pick(APU),pic=R()<.75;
+   return APQ(4,{kind:'dec',ans:A,tol:0.005,unit:u+'²',apd:{k:'triA',b,h,sl},
+   q:pic?`<p class="ask">Find the <b>area</b> of the triangle.</p>${triSVG(b,h,u,{kind,sl,ap:.25+R()*.4})}${sl?'<p class="hint2">The dashed line is the height.</p>':''}`:`<p class="word">A triangle has a base of <b>${b} ${u}</b> and a height of <b>${h} ${u}</b>. What is its <b>area</b>?</p>`,
+   hint:`A = ½ × (b × h). Multiply base × height, then take half.`,
+   sol:`<div>A = ½ × (b × h)</div><div>b × h = ${b} × ${h} = ${b*h}</div><div>½ × ${b*h} = <b>${half(A)} ${u}²</b></div><div class="chk">Why half? Draw a rectangle around the triangle with the same base and height. The triangle fills exactly half of it.${sl?` The slanted side (${sl}) is not the height.`:''}</div>`})},
+ 5(){const t=pick(['triP','missA','missP','missA','missP','sq']),u=pick(APU);
+   if(t==='triP'){let a,b,c;do{a=ri(3,15);b=ri(3,15);c=ri(4,18)}while(a+b<=c||a+c<=b||b+c<=a);
+     return APQ(5,{ans:a+b+c,unit:u,apd:{k:'triP',s:[a,c,b]},q:`<p class="ask">Find the <b>perimeter</b> of the triangle.</p>${triSVG(c,Math.max(3,Math.round(Math.min(a,b)*.8)),u,{kind:'acute',noH:true,sides:[a,b],ap:.4})}`,
+     hint:`Perimeter = add all 3 sides.`,sol:`<div>Add all 3 sides: ${a} + ${b} + ${c} = <b>${a+b+c} ${u}</b></div>`})}
+   if(t==='missA'){const l=ri(3,12),w=ri(2,12),A=l*w;return APQ(5,{ans:w,unit:u,apd:{k:'missA',A,l},q:`<p class="word">A rectangle has an area of <b>${A} ${u}²</b>. Its length is <b>${l} ${u}</b>. What is its <b>width</b>?</p>`,
+     hint:`Area = l × w, so ${l} × ? = ${A}.`,sol:`<div>Area = l × w, so ${l} × w = ${A}.</div><div>Go backwards with division: w = ${A} ÷ ${l} = <b>${w} ${u}</b></div><div class="chk">Check: ${l} × ${w} = ${A} ✓</div>`})}
+   if(t==='missP'){const l=ri(5,20),w=ri(2,l-1),P=2*(l+w);return APQ(5,{ans:w,unit:u,apd:{k:'missP',P,l},q:`<p class="word">A rectangle has a perimeter of <b>${P} ${u}</b>. Its length is <b>${l} ${u}</b>. What is its <b>width</b>?</p>`,
+     hint:`The perimeter has 2 lengths and 2 widths. Take away both lengths first.`,sol:`<div>Take away both lengths: ${P} − ${l} − ${l} = ${P-2*l}</div><div>That is 2 widths, so one width = ${P-2*l} ÷ 2 = <b>${w} ${u}</b></div><div class="chk">Check: ${l} + ${w} + ${l} + ${w} = ${P} ✓</div>`})}
+   const s=ri(3,12);if(R()<.5){const P=4*s;return APQ(5,{ans:s,unit:u,apd:{k:'sqFromP',P},q:`<p class="word">A square has a perimeter of <b>${P} ${u}</b>. How long is one side?</p>`,hint:`A square has 4 equal sides.`,sol:`<div>${P} ÷ 4 = <b>${s} ${u}</b></div><div class="chk">Check: 4 × ${s} = ${P} ✓</div>`})}
+   return APQ(5,{ans:s,unit:u,apd:{k:'sqFromA',A:s*s},q:`<p class="word">A square has an area of <b>${s*s} ${u}²</b>. How long is one side?</p>`,hint:`Side × side = ${s*s}. Which number times itself makes ${s*s}?`,sol:`<div>${s} × ${s} = ${s*s}, so one side is <b>${s} ${u}</b>.</div>`})},
+ 6(){const W=ri(8,20),H=ri(6,16),a=ri(2,W-3),b=ri(2,H-2),u=pick(APU),area=a*H+(W-a)*b,isA=R()<.55;
+   return APQ(6,{ans:isA?area:2*(W+H),unit:isA?u+'²':u,apd:{k:isA?'LA':'LP',W,H,a,b},
+   q:`<p class="ask">Find the <b>${isA?'area':'perimeter'}</b> of the L-shape.</p>${LSVG(W,H,a,b,u)}`,
+   hint:isA?`Split the L into 2 rectangles with a line. Find each area, then add.`:`An L-shape has 6 sides. Two are not labelled: find them by subtracting.`,
+   sol:isA?`<div>Split it into 2 rectangles:</div><div>Part 1: ${a} × ${H} = ${a*H}</div><div>Part 2: (${W} − ${a}) × ${b} = ${W-a} × ${b} = ${(W-a)*b}</div><div>Total: ${a*H} + ${(W-a)*b} = <b>${area} ${u}²</b></div><div class="chk">Check another way: big rectangle ${W} × ${H} = ${W*H}, minus the missing corner ${W-a} × ${H-b} = ${(W-a)*(H-b)} → ${W*H-(W-a)*(H-b)} ✓</div>`
+     :`<div>Find the 2 missing sides: ${W} − ${a} = ${W-a} and ${H} − ${b} = ${H-b}</div><div>Add all 6 sides: ${W} + ${H} + ${a} + ${H-b} + ${W-a} + ${b} = <b>${2*(W+H)} ${u}</b></div><div class="chk">Fun fact: an L-shape has the same perimeter as the big rectangle around it: 2 × (${W} + ${H}) = ${2*(W+H)}.</div>`})},
+ 7(){const lv=pick([1,2,3,4,4,5,5,6,6]);const q=APGEN[lv]();q.level=7;return q}
+};
+const AP_STORIES=[
+ {t:'A farmer puts a fence <b>around</b> a rectangular field that is {l} long and {w} wide. How much fence is needed?',w:'Perimeter',u:'m',why:'A fence goes around the outside.'},
+ {t:'{A} wants to cover a floor with carpet. The room is {l} long and {w} wide. How much carpet is needed?',w:'Area',u:'ft',why:'Carpet covers the inside of the floor.'},
+ {t:'{A} is putting a ribbon border around a bulletin board that is {l} long and {w} wide. How much ribbon goes all the way around?',w:'Perimeter',u:'in',why:'A border goes around the outside.'},
+ {t:'The school is covering a field with new grass. The field is {l} long and {w} wide. How much grass is needed?',w:'Area',u:'m',why:'Grass covers the whole inside.'},
+ {t:'{A} makes a frame for a picture that is {l} long and {w} wide. How long is the frame all the way around?',w:'Perimeter',u:'cm',why:'A frame goes around the outside.'},
+ {t:'{A} is painting a wall that is {l} wide and {w} high. How much wall needs paint?',w:'Area',u:'ft',why:'Paint covers the whole wall.'},
+ {t:'Tiles cover a patio floor that is {l} long and {w} wide. How much floor gets tiles?',w:'Area',u:'m',why:'Tiles cover the inside of the floor.'},
+ {t:'{A} runs one lap around a rectangular park that is {l} long and {w} wide. How far is one lap?',w:'Perimeter',u:'m',why:'A lap goes all the way around the outside.'},
+ {t:'{A} puts a string of lights around a window that is {l} wide and {w} tall. How long must the string be?',w:'Perimeter',u:'in',why:'The lights go around the edge of the window.'},
+ {t:'A garden bed is {l} long and {w} wide. {A} spreads soil over the whole bed. How much area gets soil?',w:'Area',u:'ft',why:'The soil covers the whole inside.'}];
+const AP_LEVELS=[
+ {n:1,name:'Perimeter of rectangles',sub:'add all 4 sides',need:5},
+ {n:2,name:'Area of rectangles',sub:'A = l × w',need:5},
+ {n:3,name:'Perimeter or area?',sub:'read the story, choose, solve',need:5},
+ {n:4,name:'Area of triangles',sub:'A = ½ × (b × h)',need:5},
+ {n:5,name:'Work backwards',sub:'missing sides, triangle perimeter',need:5},
+ {n:6,name:'L-shapes',sub:'split into 2 rectangles',need:5},
+ {n:7,name:'Shape challenge',sub:'everything mixed',need:6}];
+function apQ(n){return APGEN[n]()}
+const AP_LESSON=[
+ {t:'Perimeter: walk around the outside',html:()=>`<div class="pizzabox">${rectSVG(6,4,'cm',{walk:true,all:true})}</div>
+   <p>Imagine an ant walking <b>all the way around the outside</b> of the rectangle, back to where it started. How far did it walk? That distance is the <b>perimeter</b>.</p>
+   <p>To find it, <b>add up all the sides</b>: 6 + 4 + 6 + 4 = <b>20 cm</b>.</p>
+   <p>A rectangle has 2 lengths (l) and 2 widths (w).</p>
+   <div class="rule-box"><div>Perimeter = add all the sides</div><div>P = l + w + l + w</div></div>`,
+  check:{q:'A rectangle is 5 cm long and 3 cm wide. What is its perimeter?',opts:['16 cm','15 cm','8 cm'],ans:'16 cm',why:'5 + 3 + 5 + 3 = 16 cm. (15 is the area, and 8 is only 2 sides.)'}},
+ {t:'Area: count the squares inside',html:()=>`<div class="pizzabox">${rectSVG(5,3,'cm',{grid:true})}</div>
+   <p><b>Area</b> is how much space is <b>inside</b> a shape. We measure it by counting squares.</p>
+   <p>There are <b>5 squares</b> in each row and <b>3 rows</b>. 5 × 3 = <b>15 squares</b>.</p>
+   <div class="rule-box"><div>Rectangle: A = l × w</div><div>multiply length × width</div></div>
+   <p>Area is in <b>square units</b> like cm² and m², because we count squares.</p>`,
+  check:{q:'A rectangle is 6 cm long and 4 cm wide. What is its area?',opts:['24 cm²','20 cm²','10 cm²'],ans:'24 cm²',why:'A = 6 × 4 = 24 cm². (20 is the perimeter.)'}},
+ {t:'Perimeter or area?',html:()=>`<p>Before you solve a story, decide which one it asks for.</p>
+   <div class="tablewrap"><table class="ctable"><tr><th>Perimeter (around the outside)</th><th>Area (fills the inside)</th></tr>
+   <tr><td>fence around a yard</td><td>carpet on a floor</td></tr><tr><td>border on a bulletin board</td><td>grass on a field</td></tr>
+   <tr><td>frame around a picture</td><td>paint on a wall</td></tr><tr><td>lights around a window</td><td>tiles on a patio</td></tr><tr><td>running a lap around a park</td><td>a cover on top of something</td></tr></table></div>
+   <p>Perimeter answers are lengths (cm, m). Area answers are squares (cm², m²).</p>`,
+  check:{q:'How much carpet do you need for a bedroom floor?',opts:['Area','Perimeter'],ans:'Area',why:'Carpet covers the inside of the floor, so it is area.'}},
+ {t:'Triangles are half a rectangle',html:()=>`<div class="pzrow"><div class="pizzabox">${halfRectSVG(false)}</div><div class="pizzabox">${halfRectSVG(true)}</div></div>
+   <p>Draw a rectangle around a triangle, with the <b>same base and the same height</b>.</p>
+   <p>The triangle fills <b>exactly half</b> of the rectangle. (In the second picture, the two white pieces would fit together to make another triangle.)</p>
+   <div class="rule-box"><div>Triangle: A = ½ × (b × h)</div><div>multiply base × height, then take half</div></div>
+   <div class="worked"><h3>Example: b = 8 cm, h = 6 cm</h3><div>b × h = 8 × 6 = 48</div><div>½ × 48 = 24</div><div><b>A = 24 cm²</b></div></div>`,
+  check:{q:'A triangle has base 10 cm and height 4 cm. What is its area?',opts:['20 cm²','40 cm²','14 cm²'],ans:'20 cm²',why:'10 × 4 = 40, and half of 40 is 20 cm².'}},
+ {t:'Find the real height',html:()=>`<div class="pizzabox">${triSVG(9,5,'cm',{kind:'acute',sl:7,ap:.32})}</div>
+   <p>The <b>height</b> goes <b>straight up</b> from the base to the top point. It makes a <b>square corner</b> with the base. It is often drawn as a dashed line.</p>
+   <p>The slanted side is <b>not</b> the height, even if it has a number on it.</p>
+   <p>In this triangle: base = 9 cm, height = 5 cm. A = ½ × (9 × 5) = ½ × 45 = <b>22.5 cm²</b>.</p>`,
+  check:{q:'In the picture above, which number is the height?',opts:['5 cm','7 cm','9 cm'],ans:'5 cm',why:'The dashed line goes straight up with a square corner, so the height is 5 cm. 7 cm is the slanted side and 9 cm is the base.'}},
+ {t:'Working backwards',html:()=>`<p>Sometimes you know the answer and need a missing side.</p>
+   <div class="worked"><h3>Area 48 cm², length 8 cm. Width?</h3><div>l × w = A, so 8 × ? = 48</div><div>48 ÷ 8 = <b>6 cm</b></div></div>
+   <div class="worked"><h3>Perimeter 20 cm, length 6 cm. Width?</h3><div>Take away both lengths: 20 − 6 − 6 = 8</div><div>That is 2 widths: 8 ÷ 2 = <b>4 cm</b></div></div>
+   <div class="worked"><h3>Triangle with sides 5, 7 and 9 cm. Perimeter?</h3><div>Add all 3 sides: 5 + 7 + 9 = <b>21 cm</b></div></div>`,
+  check:{q:'A rectangle has an area of 36 cm² and a length of 9 cm. What is its width?',opts:['4 cm','27 cm','45 cm'],ans:'4 cm',why:'9 × 4 = 36, so the width is 36 ÷ 9 = 4 cm.'}},
+ {t:'L-shapes: split them',html:()=>`<div class="pizzabox">${LSVG(10,8,4,3,'cm',{split:true})}</div>
+   <p>An L-shape is two rectangles stuck together. Draw a line to <b>split</b> it.</p>
+   <p>Part 1: 4 × 8 = 32. Part 2: the bottom piece is 10 − 4 = 6 long and 3 tall, so 6 × 3 = 18.</p>
+   <p>Area = 32 + 18 = <b>50 cm²</b>.</p>
+   <p>For the <b>perimeter</b>, add all <b>6 sides</b>. Find missing sides by subtracting: 10 − 4 = 6 and 8 − 3 = 5.</p>`,
+  check:{q:'What is the area of the L-shape above?',opts:['50 cm²','80 cm²','25 cm²'],ans:'50 cm²',why:'32 + 18 = 50 cm². (80 is the big rectangle, which still has the missing corner.)'}},
+ {t:'Your formula card',html:()=>`<div class="fcards">
+   <div class="fcard"><h3>Rectangle</h3><div>A = l × w</div><div>P = l + w + l + w</div></div>
+   <div class="fcard"><h3>Square</h3><div>A = s × s</div><div>P = 4 × s</div></div>
+   <div class="fcard"><h3>Triangle</h3><div>A = ½ × (b × h)</div><div>P = add all 3 sides</div></div>
+   <div class="fcard"><h3>L-shape</h3><div>A = split, then add</div><div>P = add all 6 sides</div></div></div>
+   <p><b>Units:</b> perimeter is a length (cm, m). Area is squares (cm², m²).</p>`,
+  check:{q:'Which unit is used for area?',opts:['cm²','cm','cm³'],ans:'cm²',why:'Area counts squares, so it is in square units like cm².'}}];
+function halfRectSVG(boxed){const b=180,h=110,x0=125,y0=20+h,apx=boxed?x0+70:x0;
+  let g=`<rect class="half-box" x="${x0}" y="${y0-h}" width="${b}" height="${h}"/>`+`<path class="half-tri" d="M${x0} ${y0} L${x0+b} ${y0} L${apx} ${y0-h} Z"/>`;
+  if(boxed)g+=ln([apx,y0-h],[apx,y0],'g-dash');
+  g+=tx([x0+b/2,y0+22],'base (b)','g-lbl')+tx([x0-10,y0-h/2],'height (h)','g-lbl2','end');
+  return svg(430,y0+36,g,boxed?'a triangle drawn inside a rectangle with the same base and height':'a rectangle cut in half by a diagonal into two triangles')}
+// homework-style sheet: find the perimeter and area of each shape
+function newAPSheet(){const L='abcdef'.split(''),kinds=['rect','sq','tri-r','rect','tri-i','rect'].sort(()=>Math.random()-.5);
+  return L.map((l,i)=>{const k=kinds[i],u=APU[Math.floor(Math.random()*APU.length)];
+    if(k==='rect'||k==='sq'){const a=ri(3,16),b=k==='sq'?a:ri(2,a-1);return {l,k,u,svg:rectSVG(a,b,u,{square:k==='sq',all:true}),P:2*(a+b),A:a*b,dP:{k:k==='sq'?'sqP':'rectP',l:a,w:b},dA:{k:k==='sq'?'sqA':'rectA',l:a,w:b},
+      sol:`<div>P = ${a} + ${b} + ${a} + ${b} = <b>${2*(a+b)} ${u}</b></div><div>A = ${a} × ${b} = <b>${a*b} ${u}²</b></div>`}}
+    const [x,y,z]=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[4,3,5],[8,6,10]]),m=k==='tri-r'?pick([1,1,2]):1;
+    if(k==='tri-r'){const b=x*m,h=y*m,c=z*m;return {l,k,u,svg:triSVG(b,h,u,{kind:'right',sides:[0,c]}),P:b+h+c,A:b*h/2,dP:{k:'triP',s:[b,h,c]},dA:{k:'triA',b,h},
+      sol:`<div>P = ${b} + ${h} + ${c} = <b>${b+h+c} ${u}</b></div><div>A = ½ × (${b} × ${h}) = ½ × ${b*h} = <b>${half(b*h/2)} ${u}²</b></div>`}}
+    const b=2*x,h=y,s=z;return {l,k,u,svg:triSVG(b,h,u,{kind:'acute',ap:.5,sides:[s,s]}),P:b+2*s,A:b*h/2,dP:{k:'triP',s:[b,s,s]},dA:{k:'triA',b,h},
+      sol:`<div>P = ${b} + ${s} + ${s} = <b>${b+2*s} ${u}</b></div><div>A = ½ × (${b} × ${h}) = ½ × ${b*h} = <b>${half(b*h/2)} ${u}²</b> (the dashed line is the height)</div>`}})}
+function apSheet(sheet){stopClock();app.classList.add('wide');window.scrollTo({top:0});sheet=sheet||newAPSheet();const pad=sheet.pad||(sheet.pad=[]);
+  const right=sheet.filter(x=>x.st==='ok').length,checked=sheet.some(x=>x.st);
+  const box=(x,i,w)=>`<div class="sans"><label for="ap${w}${i}">${w} =</label><input class="n ${x['ok'+w]===true?'ok':x['ok'+w]===false?'no':''}" id="ap${w}${i}" inputmode="decimal" autocomplete="off" value="${escH(x['you'+w]||'')}" ${x['ok'+w]===true?'readonly':''}><span class="unit">${x.u}${w==='A'?'²':''}</span></div>`;
+  app.innerHTML=`<div class="qtop"><button class="back" id="shome">Area & perimeter path</button><div class="bar"><i style="width:${right/6*100}%"></i></div><span class="count">${right}/6 right</span></div>
+  <div class="quiz"><div class="qcol"><section class="panel card"><div class="tag" style="background:var(--t-ap)">▭&nbsp; Homework style</div>
+    <h2 style="font-size:1.4rem">Find the perimeter (P) and area (A) of each shape.</h2>
+    <p class="hint2">Rectangle: A = l × w. Triangle: A = ½ × (b × h); the dashed line is the height. Watch the units.</p>
+    <div class="sheet">${sheet.map((x,i)=>`<div class="sitem ${x.st}"><div class="slabel">${x.l}.</div>${x.svg}${box(x,i,'P')}${box(x,i,'A')}
+      ${x.st==='ok'?'<div class="smsg ok">Both right!</div>':x.st==='no'?`<div class="smsg no">Not quite.</div>${x.msgs.map(m=>`<div class="whybox">${m}</div>`).join('')}<button class="btn ghost small" data-steps="${i}">${x.open?'Hide steps':'Show steps'}</button>${x.open?`<div class="fb try"><div class="work">${x.sol}</div></div>`:''}`:''}</div>`).join('')}</div>
+    ${right===6?`<div class="todaynote yes">All 6 right! Great work.</div>`:''}</section>
+    <div class="btnrow"><button class="btn" id="scheck">${checked?'Check again':'Check my answers'}</button><button class="btn ghost small" id="snew">New sheet</button></div></div>
+  ${SCRATCH}</div>`;
+  initPad(pad);
+  const save=()=>sheet.forEach((x,i)=>{x.youP=document.getElementById('apP'+i).value;x.youA=document.getElementById('apA'+i).value});
+  const val=s=>{s=String(s||'').replace(/[,\s]/g,'');return s===''?null:Number(s)};
+  document.getElementById('scheck').onclick=()=>{save();sheet.forEach(x=>{if(x.st==='ok')return;const p=val(x.youP),a=val(x.youA);if(p===null&&a===null){x.st='';return}
+      x.okP=p!==null&&Math.abs(p-x.P)<.005;x.okA=a!==null&&Math.abs(a-x.A)<.005;x.msgs=[];
+      if(!x.okP)x.msgs.push(p===null?'Write the perimeter too.':'<b>P:</b> '+apDiag(p,x.dP));if(!x.okA)x.msgs.push(a===null?'Write the area too.':'<b>A:</b> '+apDiag(a,x.dA));
+      x.st=x.okP&&x.okA?'ok':'no';if(x.st==='ok')x.open=false});
+    apSheet(sheet);if(sheet.every(x=>x.st==='ok'))confetti()};
+  document.getElementById('snew').onclick=()=>apSheet();
+  document.getElementById('shome').onclick=()=>goPathTab('ap');
+  app.querySelectorAll('[data-steps]').forEach(b=>b.onclick=()=>{save();const x=sheet[+b.dataset.steps];x.open=!x.open;apSheet(sheet)})}
+PATHS.ap={store:'mathAP',name:'Area & perimeter',icon:'▭',color:'t-ap',title:'Area & perimeter',star:'Shape Star',
+  intro:'Rectangles: A = l × w. Triangles: A = ½ × (b × h). Learn what perimeter and area mean, then practise step by step.',lessonSub:'perimeter, area, l × w, ½ × (b × h), L-shapes',
+  lesson:AP_LESSON,levels:AP_LEVELS,gen:n=>apQ(n),sheet:()=>apSheet(),review:n=>[0,0,1,2,3,5,6,7][n]||0,
+  sheetText:'Find the perimeter and area of 6 shapes (a to f): rectangles, squares and triangles, like the worksheets from school.',
+  parent:'부모님께: 설명(8쪽, 쪽마다 확인 문제) → 1단계 직사각형 둘레 → 2단계 직사각형 넓이(l × w) → 3단계 둘레인지 넓이인지 고르기 → 4단계 삼각형 넓이(½ × b × h) → 5단계 거꾸로 구하기·삼각형 둘레 → 6단계 L자 모양 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열리고, 틀리면 무엇이 틀렸는지 알려줘요.'};
 
 const TOPICS={mul:{name:'Multiplication',sub:'3-digit × 1-digit and 2-digit',icon:'×',color:'t-mul',make:()=>R()<.4?mul1():mul2()},
   div:{name:'Division',sub:'4-digit ÷ 1-digit, 3-digit ÷ 2-digit',icon:'÷',color:'t-div',make:div},
@@ -1219,7 +1458,8 @@ const TOPICS={mul:{name:'Multiplication',sub:'3-digit × 1-digit and 2-digit',ic
   mental:{name:'Mental math',sub:'strategies, no paper',icon:'✱',color:'t-mental',make:()=>mental()},
   ps:{name:'Multi-step problems',sub:'plan, solve in steps, check',icon:'⇢',color:'t-ps',make:()=>probSolve()},
   g6:{name:'Grade 6 preview',sub:'ratios, percents, order of operations',icon:'6',color:'t-g6',make:()=>grade6()},
-  circle:{name:'Circle area',sub:'A = πr²',icon:'○',color:'t-circle',make:()=>circleQ(pick([3,4,5]))}};
+  circle:{name:'Circle area',sub:'A = πr²',icon:'○',color:'t-circle',make:()=>circleQ(pick([3,4,5]))},
+  ap:{name:'Area & perimeter',sub:'rectangles, triangles, L-shapes',icon:'▭',color:'t-ap',make:()=>apQ(pick([1,2,3,4,5,6]))}};
 
 // each list is walked in a fixed shuffled order, so every story is used once before any repeats
 function dayIndex(str){const [y,m,d]=str.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)}
@@ -1238,7 +1478,7 @@ function mixOrder(list){let best=null,bestAdj=1e9;
     const adj=out.filter((q,i)=>i&&q.topic===out[i-1].topic).length;if(adj<bestAdj){best=out;bestAdj=adj}}
   return best}
 function dailySet(dateStr){R=rng(hash('daily-'+dateStr));const day=dayIndex(dateStr);
-  const cnt={...DAILY_CORE,circle:2};for(let i=0;i<3;i++){const t=WILD[Math.floor(R()*WILD.length)];cnt[t]=(cnt[t]||0)+1}
+  const cnt={...DAILY_CORE,circle:2,ap:2};for(let i=0;i<1;i++){const t=WILD[Math.floor(R()*WILD.length)];cnt[t]=(cnt[t]||0)+1}
   const set=[...pickFrom(MENTAL_TYPES.length,cnt.mental||0,day,'mental').map(i=>mental(MENTAL_TYPES[i])),
     ...pickFrom(PS.length,cnt.ps||0,day,'ps').map(i=>probSolve(i)),
     ...pickFrom(G6_TYPES.length,cnt.g6||0,day,'g6').map(i=>grade6(G6_TYPES[i])),
@@ -1249,7 +1489,8 @@ function dailySet(dateStr){R=rng(hash('daily-'+dateStr));const day=dayIndex(date
     ...pickFrom(words.length,cnt.word||0,day,'word').map(i=>word(i)),
     ...pickFrom(U1_TYPES.length,cnt.unit1||0,day,'unit1').map(i=>u1(U1_TYPES[i])),
     ...pickFrom(thinks.length,cnt.think||0,day,'think').map(i=>think(i)),
-    ...Array.from({length:cnt.circle||0},(_,k)=>circleQ(k===0?[3,4][Math.floor(R()*2)]:5))];
+    ...Array.from({length:cnt.circle||0},(_,k)=>circleQ(k===0?[3,4][Math.floor(R()*2)]:5)),
+    ...Array.from({length:cnt.ap||0},(_,k)=>apQ(k===0?[1,2,4][Math.floor(R()*3)]:[3,5,6][Math.floor(R()*3)]))];
   const out=mixOrder(set);R=Math.random;return out}
 function topicSet(t){R=Math.random;const sh=a=>[...a].sort(()=>R()-.5);
   if(t==='frac')return sh(fracTypes).map(x=>frac(x));
@@ -1258,6 +1499,7 @@ function topicSet(t){R=Math.random;const sh=a=>[...a].sort(()=>R()-.5);
   if(t==='think')return sh([...thinks.keys()]).slice(0,8).map(i=>think(i));
   if(t==='mental')return sh(MENTAL_TYPES).slice(0,10).map(x=>mental(x));
   if(t==='circle')return Array.from({length:8},(_,i)=>circleQ([3,4,5,5][i%4]));
+  if(t==='ap')return [1,2,3,4,5,6,4,6].map(n=>apQ(n));
   if(t==='g6')return sh(G6_TYPES).slice(0,10).map(x=>grade6(x));
   if(t==='ps')return sh([...PS.keys()]).slice(0,6).map(i=>probSolve(i));
   return Array.from({length:10},()=>TOPICS[t].make())}
@@ -1268,7 +1510,7 @@ function saveLog(l){try{localStorage.setItem('mathLog',JSON.stringify(l))}catch(
 function getLimit(){try{const v=localStorage.getItem('mathTimer');return v==null?20:+v}catch(e){return 20}}
 function setLimit(v){try{localStorage.setItem('mathTimer',String(v))}catch(e){}}
 /* mistake notebook: missed questions are kept (across days) until answered right on the first try */
-const NOTE_KEYS=['cr','cd','alt','tol','traps','level','steps','mental','strategy','topic','kind','ans','q','sol','hint','unit','pre','labels','opts','fa','fb','mixed','simplest','noWhole','lo','hi','mode','target'];
+const NOTE_KEYS=['apd','which','cr','cd','alt','tol','traps','level','steps','mental','strategy','topic','kind','ans','q','sol','hint','unit','pre','labels','opts','fa','fb','mixed','simplest','noWhole','lo','hi','mode','target'];
 function loadNotes(){try{return JSON.parse(localStorage.getItem('mathNotes')||'[]')}catch(e){return []}}
 function saveNotes(n){try{localStorage.setItem('mathNotes',JSON.stringify(n))}catch(e){}}
 function addNote(q){const notes=loadNotes();const ex=q.noteId&&notes.find(n=>n.id===q.noteId);
@@ -1278,7 +1520,7 @@ function addNote(q){const notes=loadNotes();const ex=q.noteId&&notes.find(n=>n.i
   saveNotes(notes)}
 function removeNote(id){saveNotes(loadNotes().filter(n=>n.id!==id))}
 function record(q,r,you){S.res.push({q,r,you});
-  if(String(S.mode).startsWith('circleL')&&r!=='first'&&S.gen&&(S.extra||0)<6){S.extra=(S.extra||0)+1;S.qs.push(S.gen())}
+  if(isPathMode(S.mode)&&r!=='first'&&S.gen&&(S.extra||0)<6){S.extra=(S.extra||0)+1;S.qs.push(S.gen())}
   if(S.mode==='notes'){if(r==='first'){removeNote(q.noteId);S.cleared=(S.cleared||0)+1}else addNote(q)}
   else if(r!=='first')addNote(q)}
 function getName(){try{return localStorage.getItem('mathName')||'Stella'}catch(e){return 'Stella'}}
@@ -1324,8 +1566,9 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     <div class="streak">${s} day streak</div></header>
   ${!name||editName?`<form class="panel namebox" id="nameform"><label for="nm">What's your name?</label><input id="nm" maxlength="20" autocomplete="off" value="${esc(name)}" placeholder="Type your name"><button class="btn small">Save</button></form>`:''}
   <p class="bubble">${cheer}</p>
-  <div class="hometabs" role="tablist"><button role="tab" data-tab="circle" aria-selected="${tab==='circle'}">○ Circle area</button><button role="tab" data-tab="daily" aria-selected="${tab==='daily'}">Daily practice</button><button role="tab" data-tab="test" aria-selected="${tab==='test'}">★ Test prep</button></div>
-  <div class="tabpane" id="pane-circle" ${tab==='circle'?'':'hidden'}>${circlePathHTML()}</div>
+  <div class="hometabs" role="tablist"><button role="tab" data-tab="circle" aria-selected="${tab==='circle'}">○ Circle area</button><button role="tab" data-tab="ap" aria-selected="${tab==='ap'}">▭ Area & perimeter</button><button role="tab" data-tab="daily" aria-selected="${tab==='daily'}">Daily practice</button><button role="tab" data-tab="test" aria-selected="${tab==='test'}">★ Test prep</button></div>
+  <div class="tabpane" id="pane-circle" ${tab==='circle'?'':'hidden'}>${pathHTML('circle')}</div>
+  <div class="tabpane" id="pane-ap" ${tab==='ap'?'':'hidden'}>${pathHTML('ap')}</div>
   <div class="tabpane" id="pane-test" ${tab==='test'?'':'hidden'}>${testPrepHTML()}</div>
   <div class="tabpane" id="pane-daily" ${tab==='daily'?'':'hidden'}>
   <section class="panel today">
@@ -1350,21 +1593,19 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     <div class="cal">${cells}</div>
     <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span></div></section>
   </div>
-  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 3문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
+  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 넓이와 둘레 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 1문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
   const nf=document.getElementById('nameform');if(nf)nf.onsubmit=e=>{e.preventDefault();setName(document.getElementById('nm').value.trim());home()};
   const cn=document.getElementById('chname');if(cn)cn.onclick=()=>home(true);
   app.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setLimit(+b.dataset.m);
     app.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   app.querySelectorAll('.hometabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;try{localStorage.setItem('mathHomeTab',t)}catch(e){}
-    app.querySelectorAll('.hometabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['circle','test','daily'].forEach(k=>{document.getElementById('pane-'+k).hidden=t!==k})});
-  ['clesson','clesson2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>circleLesson(0)});
-  app.querySelectorAll('[data-clevel]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.clevel));
-  const shb=document.getElementById('csheet');if(shb)shb.onclick=()=>circleSheet();
+    app.querySelectorAll('.hometabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['circle','ap','test','daily'].forEach(k=>{document.getElementById('pane-'+k).hidden=t!==k})});
+  bindPaths();
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>start(u1Test(+b.dataset.test),'test'+b.dataset.test));
   const um=document.getElementById('u1mix');if(um)um.onclick=()=>start(topicSet('unit1'),'unit1');
   const nb=document.getElementById('notesb');if(nb)nb.onclick=()=>{R=Math.random;start(mixOrder(loadNotes().slice(0,10).map(n=>({...n.q,noteId:n.id}))),'notes')};
   document.getElementById('startDaily').onclick=()=>start(dailySet(today),'daily');
-  app.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='circle'&&!loadCircle().lesson)return circleLesson(0);start(topicSet(t),t)});
+  app.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(PATHS[t]&&!loadP(t).lesson)return pathLesson(t,0);start(topicSet(t),t)});
 }
 
 /* ---------- quiz ---------- */
@@ -1373,7 +1614,7 @@ let clockId=null;
 function stopClock(){if(clockId){clearInterval(clockId);clockId=null}}
 function start(qs,mode){stopClock();const m=getLimit();
   // daily limit is for 16 questions; shorter sets get a proportional limit (at least 3 min)
-  const limit=m&&!String(mode).startsWith('circleL')?Math.max(180,Math.round(m*60*qs.length/16/60)*60):0;
+  const limit=m&&!isPathMode(mode)?Math.max(180,Math.round(m*60*qs.length/16/60)*60):0;
   S={qs,mode,i:0,res:[],limit,t0:Date.now(),timeUp:false};show();tick();clockId=setInterval(tick,500)}
 function elapsed(){return Math.floor((Date.now()-S.t0)/1000)}
 function tick(){const el=document.getElementById('clock');const e=elapsed();
@@ -1400,6 +1641,7 @@ function answerUI(q){
   if(q.kind==='expanded')return `<input class="n wide" id="a1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 500 000 + 60 000 + 2 000 + …" aria-label="Expanded form">`;
   if(q.kind==='order')return `<div class="ord"><div class="olab"><span>Least</span><span>Greatest</span></div><div class="oslots" id="oslots">${q.opts.map(()=>'<div></div>').join('')}</div>
     <div class="ochips" id="ochips">${q.opts.map(o=>`<button type="button" data-v="${o}">${sp(o)}</button>`).join('')}</div><div><button type="button" class="tool" id="oundo">Undo</button></div></div>`;
+  if(q.kind==='pa')return `<div class="choices">${['Perimeter','Area'].map(o=>`<button type="button" data-c="${o}" aria-pressed="false">${o}</button>`).join('')}</div><input class="n" id="a1" inputmode="numeric" autocomplete="off" aria-label="Answer"><span class="unit" id="paunit"></span>`;
   if(q.kind==='choice')return `<div class="choices">${q.opts.map(o=>`<button type="button" data-c="${o}" aria-pressed="false">${o}</button>`).join('')}</div>`;
   if(q.kind==='cmp')return `<div class="cmpbtns">${['<','=','>'].map(s=>`<button type="button" data-c="${s}" aria-pressed="false">${s}</button>`).join('')}</div>`}
 const SCRATCH=`<section class="panel scratch" aria-label="Scratch paper">
@@ -1430,7 +1672,7 @@ const fmtA=(q,v)=>`${q.pre||''}${q.pre==='$'?money(v):(v>=1000&&Number.isInteger
 function openSteps(){const b=document.getElementById('stepbox');if(b)b.hidden=false}
 function checkSteps(q){(q.steps||[]).forEach((s,i)=>{const el=document.getElementById('s'+i);if(!el||el.readOnly)return;const v=numF('s'+i);el.classList.remove('ok','no');
   if(v===''||v===null)return;el.classList.add(Math.abs(v-s.ans)<0.005?'ok':'no')})}
-function rightAns(q){if(q.kind==='dec'||q.kind==='multi')return fmtA(q,q.ans);
+function rightAns(q){if(q.kind==='pa')return `${q.which}: ${q.ans} ${q.unit}${q.which==='Area'?'²':''}`;if(q.kind==='dec'||q.kind==='multi')return fmtA(q,q.ans);
   if(q.kind==='ratio')return `${q.ans[0]} : ${q.ans[1]}`;if(q.kind==='int')return (q.pre||'')+(q.topic==='unit1'?sp:fmt)(q.ans)+(q.unit?' '+q.unit:'');
   if(q.kind==='est')return `about ${sp(q.ans)}${q.unit?' '+q.unit:''} (anything from ${sp(q.lo)} to ${sp(q.hi)} is OK)`;
   if(q.kind==='pair')return q.mode==='diff'?`any two numbers about ${sp(q.target)} apart`:`any two numbers that add to about ${sp(q.target)}`;
@@ -1447,6 +1689,7 @@ function yourAns(q){const v=id=>{const el=document.getElementById(id);return el?
   if(q.kind==='est')return v('a1')?'about '+v('a1')+(q.unit?' '+q.unit:''):'';
   if(q.kind==='dec'||q.kind==='multi')return v('a1')?(q.pre||'')+v('a1')+(q.unit?' '+q.unit:''):'';
   if(q.kind==='ratio')return `${v('a1')} : ${v('a2')}`;
+  if(q.kind==='pa')return `${S.pick||'?'}: ${v('a1')}`;
   if(q.kind==='pair')return `${v('a1')} and ${v('a2')}`;
   if(q.kind==='expanded')return v('a1');
   if(q.kind==='order')return (S.pick||[]).map(sp).join(' &lt; ');
@@ -1487,7 +1730,8 @@ function show(){const q=S.qs[S.i],t=S.qs.length;S.tries=0;S.locked=false;S.revea
     else fb.innerHTML=`<div class="fb try"><h3>Hint</h3><div>${q.hint}</div></div>`;hb.hidden=true};
   if(!q.mental)initPad(q.pad||(q.pad=[]));
   app.querySelectorAll('input.n').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')act()}));
-  if(q.kind==='cmp'||q.kind==='choice')app.querySelectorAll('.cmpbtns button,.choices button').forEach(b=>b.onclick=()=>{if(S.locked)return;
+  if(q.kind==='cmp'||q.kind==='choice'||q.kind==='pa')app.querySelectorAll('.cmpbtns button,.choices button').forEach(b=>b.onclick=()=>{if(S.locked)return;
+    if(q.kind==='pa'){const pu=document.getElementById('paunit');if(pu)pu.textContent=q.unit+(b.dataset.c==='Area'?'²':'')}
     app.querySelectorAll('.cmpbtns button,.choices button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');S.pick=b.dataset.c;
     const sl=document.getElementById('slot');if(sl)sl.textContent=b.dataset.c});
   S.pick=null;
@@ -1505,13 +1749,16 @@ function show(){const q=S.qs[S.i],t=S.qs.length;S.tries=0;S.locked=false;S.revea
 }
 const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=el.value.replace(/[,\s$]/g,'');if(v==='')return '';return /^\d+$/.test(v)?+v:NaN};
 function grade(q){ // returns {ok, empty, msg}
+  if(q.kind==='pa'){if(!S.pick)return{empty:1,msg:'First choose: perimeter or area?'};const v=num('a1');if(v==='')return{empty:1,msg:'Now type your answer.'};if(isNaN(v))return{ok:false};
+    if(S.pick!==q.which)return{ok:false,msg:`Look at the words again. ${q.which==='Perimeter'?'This goes <b>around the outside</b>, so it is <b>perimeter</b>: add all the sides.':'This <b>covers the inside</b>, so it is <b>area</b>: length × width.'}`};
+    return v===q.ans?{ok:true}:{ok:false,msg:apDiag(v,q.apd)}}
   if(q.kind==='dec'||q.kind==='multi'){const v=numF('a1');if(v==='')return{empty:1};if(isNaN(v))return{ok:false,msg:'Use only numbers (and a decimal point if you need one).'};
     const tol=q.tol||0.005;if(Math.abs(v-q.ans)<tol||(q.alt!=null&&Math.abs(v-q.alt)<tol))return{ok:true};
-    if(q.cr!=null)return{ok:false,msg:circDiag(v,q.cr,q.cd)};
+    if(q.cr!=null)return{ok:false,msg:circDiag(v,q.cr,q.cd)};if(q.apd)return{ok:false,msg:apDiag(v,q.apd)};
     const tr=(q.traps||[]).find(t=>Math.abs(v-t.v)<tol);return{ok:false,msg:tr?tr.msg:''}}
   if(q.kind==='ratio'){const a=num('a1'),b=num('a2');if(a===''||b==='')return{empty:1,msg:'Fill in both parts of the ratio.'};if(isNaN(a)||isNaN(b)||!a||!b)return{ok:false};
     if(a*q.ans[1]!==b*q.ans[0])return{ok:false,msg:a*q.ans[0]===b*q.ans[1]?'Check the order: the first thing named goes first.':''};return{ok:true}}
-  if(q.kind==='int'){const v=num('a1');if(v==='')return{empty:1};if(v===q.ans)return{ok:true};const tr=(q.traps||[]).find(t=>t.v===v);return{ok:false,msg:tr?tr.msg:''}}
+  if(q.kind==='int'){const v=num('a1');if(v==='')return{empty:1};if(v===q.ans)return{ok:true};if(q.apd&&!isNaN(v))return{ok:false,msg:apDiag(v,q.apd)};const tr=(q.traps||[]).find(t=>t.v===v);return{ok:false,msg:tr?tr.msg:''}}
   if(q.kind==='divR'){const a=num('a1');let r=num('a2');if(a==='')return{empty:1};if(r==='')r=0;return{ok:a===q.ans[0]&&r===q.ans[1]}}
   if(q.kind==='est'){const v=num('a1');if(v==='')return{empty:1,msg:'Type your estimate first.'};if(isNaN(v))return{ok:false};return{ok:v>=q.lo&&v<=q.hi}}
   if(q.kind==='pair'){const a=num('a1'),b=num('a2');if(a===''||b==='')return{empty:1,msg:'Write both numbers.'};if(isNaN(a)||isNaN(b))return{ok:false};
@@ -1548,7 +1795,7 @@ function act(){const q=S.qs[S.i];
     fb.innerHTML=`<div class="fb good"><h3>${S.tries?'Got it!':pick(['Correct!','Yes! Well done.','Great work!','Exactly right!','You got it!','Brilliant!'])}</h3>${g.note?`<div>${g.note}</div>`:''}<div class="work">${q.sol}</div></div>`;return}
   if(S.tries===0){S.tries=1;inputs.forEach(i=>i.classList.add('no'));
     if(q.kind==='multi'){openSteps();fb.innerHTML=`<div class="fb try"><h3>Not quite. Let’s break it into steps.</h3><div>Fill in each step above. Green means the step is right. Then try your answer again.</div></div>`}
-    else fb.innerHTML=`<div class="fb try"><h3>Not quite. Try once more.</h3><div>${q.cr!=null&&g.msg?`<b>What went wrong:</b> ${g.msg}`:(g.msg?g.msg+' ':'')+q.hint}</div></div>`;
+    else fb.innerHTML=`<div class="fb try"><h3>Not quite. Try once more.</h3><div>${(q.cr!=null||q.apd||q.kind==='pa')&&g.msg?`<b>What went wrong:</b> ${g.msg}`:(g.msg?g.msg+' ':'')+q.hint}</div></div>`;
     inputs.forEach(i=>i.addEventListener('input',()=>i.classList.remove('no'),{once:true}));return}
   record(q,'miss',yourAns(q));lock(inputs,'no');
   fb.innerHTML=`<div class="fb bad"><h3>Let’s look at how it works.</h3>${g.msg?`<div class="whybox"><b>What went wrong:</b> ${g.msg}</div>`:''}<div class="work">${q.sol}</div><div class="saved">♥ Saved to your mistake notebook. You can try it again later.</div></div>`}
@@ -1595,7 +1842,7 @@ function initPad(store){const c=document.getElementById('pad'),ctx=c.getContext(
   size()}
 
 /* ---------- results ---------- */
-function results(){if(String(S.mode).startsWith('circleL'))return circleResults();const used=Math.min(elapsed(),S.limit||Infinity);stopClock();app.classList.remove('wide');window.scrollTo({top:0});
+function results(){if(isPathMode(S.mode))return pathResults();const used=Math.min(elapsed(),S.limit||Infinity);stopClock();app.classList.remove('wide');window.scrollTo({top:0});
   const t=S.res.length,c=S.res.filter(x=>x.r==='first'||x.r==='second').length,f=S.res.filter(x=>x.r==='first').length,sk=S.res.filter(x=>x.r==='skip').length;
   if(S.mode==='daily'){const log=loadLog(),k=ymd(new Date());if(!log[k]||c>=log[k].c)log[k]={c,f,t,sec:used};saveLog(log)}
   if(S.mode.startsWith('test')){try{const tl=JSON.parse(localStorage.getItem('mathTests')||'{}');if(!tl[S.mode]||c>=tl[S.mode].c)tl[S.mode]={c,t,date:ymd(new Date())};localStorage.setItem('mathTests',JSON.stringify(tl))}catch(e){}}
