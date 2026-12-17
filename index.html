@@ -338,6 +338,7 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .fcard{background:var(--gold);color:var(--gold-ink);border-radius:16px;padding:12px 14px;font-family:var(--f-num);font-weight:700;display:flex;flex-direction:column;gap:2px}
 .fcard h3{font-family:var(--f-display);font-size:1.1rem;margin-bottom:4px}
+.ver{text-align:center;font-size:.75rem;color:var(--muted);margin:0}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -1593,7 +1594,8 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     <div class="cal">${cells}</div>
     <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span></div></section>
   </div>
-  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 넓이와 둘레 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 1문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
+  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 넓이와 둘레 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 1문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>
+  <p class="ver">App version: 2026-12-17-area-perimeter</p>`;
   const nf=document.getElementById('nameform');if(nf)nf.onsubmit=e=>{e.preventDefault();setName(document.getElementById('nm').value.trim());home()};
   const cn=document.getElementById('chname');if(cn)cn.onclick=()=>home(true);
   app.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setLimit(+b.dataset.m);
@@ -1862,7 +1864,14 @@ function results(){if(isPathMode(S.mode))return pathResults();const used=Math.mi
   document.getElementById('home').onclick=home;
   const r=document.getElementById('redo');if(r)r.onclick=()=>start(missed,'retry')}
 
-home();
+/* on the GitHub site: if a newer version has been put up, reload into it (the iPad app can hold on to an old copy) */
+const APP_VERSION='2026-12-17-area-perimeter';
+function checkUpdate(){if(!/github\.io$/.test(location.hostname))return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_VERSION)return;
+    try{if(sessionStorage.getItem('mathReloadedFor')===j.v)return;sessionStorage.setItem('mathReloadedFor',j.v)}catch(e){}
+    if(S&&S.qs&&!S.locked&&document.querySelector('.qtop'))return;location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+home();checkUpdate();
 })();
 </script>
 
