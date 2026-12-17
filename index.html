@@ -305,6 +305,11 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .worked{background:var(--paper);border-radius:14px;padding:12px 16px;font-family:var(--f-num);display:flex;flex-direction:column;gap:2px}
 .worked h3{font-family:var(--f-display);font-size:1.05rem;margin-bottom:4px}
 .hint2{color:var(--muted);font-size:.95rem!important}
+.pz{fill:var(--t-geo)}.pz-dot{fill:var(--berry);opacity:.35}
+.pz-crust{fill:none;stroke:var(--gold);stroke-width:12}
+.pizzabox{background:var(--paper);border-radius:16px;padding:8px}
+.pizzabox svg.geo{max-width:470px;width:100%;display:block;margin:0 auto}
+.pzrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -1001,7 +1006,7 @@ const CIRCLE_LEVELS=[
  {n:6,name:'Circle challenge',sub:'everything mixed',need:6}];
 const CGEN={
  1(){const unit=pick(['cm','m','mm']);if(R()<.55){const r=ri(2,25),d=2*r;return CQ(1,{kind:'int',ans:r,unit,q:`<p class="ask">The <b>diameter</b> is ${d} ${unit}. What is the <b>radius</b>?</p>${circleSVG('d',d,unit)}`,
-     hint:`The radius is half of the diameter.`,traps:[{v:2*d,msg:'The radius is smaller than the diameter: divide by 2.'}],sol:`<div>The radius goes from the centre to the edge, so it is <b>half</b> the diameter.</div><div>r = ${d} ÷ 2 = <b>${r} ${unit}</b></div>`})}
+     hint:`The radius is half of the diameter.`,traps:[{v:2*d,msg:'The radius is smaller than the diameter: divide by 2.'}],sol:`<div>The radius goes from the middle dot to the outside line (the edge), so it is <b>half</b> the diameter.</div><div>r = ${d} ÷ 2 = <b>${r} ${unit}</b></div>`})}
    const r=ri(2,30);return CQ(1,{kind:'int',ans:2*r,unit,q:`<p class="ask">The <b>radius</b> is ${r} ${unit}. What is the <b>diameter</b>?</p>${circleSVG('r',r,unit)}`,
      hint:`The diameter goes all the way across, through the centre. It is 2 radii.`,traps:[{v:r/2,msg:'The diameter is bigger than the radius: multiply by 2.'}],sol:`<div>The diameter goes all the way across: 2 radii.</div><div>d = 2 × ${r} = <b>${2*r} ${unit}</b></div>`})},
  2(){const r=ri(2,15),t=R();
@@ -1026,7 +1031,7 @@ const CGEN={
    const v=pick(c[3]),r=c[1]==='d'?v/2:v,unit=c[2],A=+(PI*r*r).toFixed(2);
    return CQ(5,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,c[1]==='d'?v:0),
    q:`<p class="word">${c[0].replace('{v}',v)}</p><p class="ask" style="font-size:1rem">Use <b>π = 3.14</b>.</p>`,
-   hint:c[1]==='d'?`Is the number a radius or a diameter? “Across” or “diameter” means halve it first.`:`“In every direction” or “radius” means centre to edge: that is r.`,
+   hint:c[1]==='d'?`Is the number a radius or a diameter? “Across” or “diameter” means halve it first.`:`“In every direction” or “radius” means from the middle out to the outside line: that is r.`,
    sol:`<div>${c[1]==='d'?`The story gives the <b>diameter</b>.`:`The story gives the <b>radius</b>.`}</div>`+areaSol(r,c[1]==='d',v,unit)})},
  6(){const lv=pick([1,2,3,3,4,4,5,5,5]);const q=CGEN[lv]();q.level=6;return q}
 };
@@ -1038,7 +1043,13 @@ function circleUnlocked(n){const c=loadCircle();return !!c.lesson&&(n===1||!!(c.
 function startLevel(n){if(!circleUnlocked(n))return;R=Math.random;const L=CIRCLE_LEVELS[n-1];
   start(Array.from({length:L.need},()=>circleQ(n)),'circleL'+n);S.gen=()=>circleQ(n);S.need=L.need;S.level=n}
 
-/* lesson: 6 short pages, each with a quick check that must be answered before moving on */
+// pizza-style pictures: crust = the edge (the line all the way around the outside)
+function pizzaSVG(show){const cx=show==='parts'?110:150,cy=110,R=80;let g=`<circle class="pz" cx="${cx}" cy="${cy}" r="${R}"/>`+[[-35,45],[30,-50],[40,42],[-45,-40],[0,0]].map(([x,y])=>`<circle class="pz-dot" cx="${cx+x*.9}" cy="${cy+y*.9}" r="7"/>`).join('').replace(/<circle class="pz-dot" cx="150" cy="110" r="7"\/>/,'')+`<circle class="pz-crust" cx="${cx}" cy="${cy}" r="${R}"/>`;
+  if(show==='parts'){g+=dot([cx,cy])+`<circle class="g-dot" cx="${cx}" cy="${cy}" r="6"/>`+ln([cx+5,cy-5],[cx+R+20,cy-R+14],'c-br')+tx([cx+R+24,cy-R+10],'centre: the middle dot','g-lbl','start')+ln(P(cx,cy,R+6,-20),[cx+R+24,cy+R-10],'c-br')+tx([cx+R+26,cy+R-2],'edge: the crust,','g-lbl2','start')+tx([cx+R+26,cy+R+16],'the line all the way around','g-small','start')}
+  if(show==='r'){g+=ln([cx,cy],[cx+R,cy],'c-r')+`<circle class="g-dot" cx="${cx}" cy="${cy}" r="6"/>`+tx([cx+R/2,cy-14],'radius','g-lbl')+tx([cx-10,cy+22],'middle','g-small','end')+tx([cx+R+8,cy+4],'edge','g-small','start')}
+  if(show==='d'){g+=ln([cx-R,cy],[cx+R,cy],'c-d')+`<circle class="g-dot" cx="${cx}" cy="${cy}" r="6"/>`+tx([cx,cy-14],'diameter','g-lbl2')+tx([cx-R-8,cy+4],'edge','g-small','end')+tx([cx+R+8,cy+4],'edge','g-small','start')}
+  return svg(show==='parts'?470:330,225,g,show==='parts'?'a pizza: the middle dot is the centre, the crust all around is the edge':show==='r'?'a pizza with a line from the middle to the crust: the radius':'a pizza with a line from crust to crust through the middle: the diameter')}
+/* lesson: short pages, each with a quick check that must be answered before moving on */
 function wedgeSVG(n){const R0=50,cx=65,cy=95,X=150,T=70,w=2*Math.PI*R0/n;let g='';
   for(let i=0;i<n;i++){const a0=i*360/n,a1=(i+1)*360/n,p0=P(cx,cy,R0,a0),p1=P(cx,cy,R0,a1);g+=`<path class="${i%2?'w-b':'w-a'}" d="M${cx} ${cy} L${p0[0]} ${p0[1]} A${R0} ${R0} 0 0 0 ${p1[0]} ${p1[1]} Z"/>`}
   for(let k=0;k<n/2;k++){const x0=X+k*w;g+=`<path class="w-a" d="M${(x0+w/2).toFixed(1)} ${T+R0} L${x0.toFixed(1)} ${T} A${R0} ${R0} 0 0 1 ${(x0+w).toFixed(1)} ${T} Z"/>`;
@@ -1047,10 +1058,16 @@ function wedgeSVG(n){const R0=50,cx=65,cy=95,X=150,T=70,w=2*Math.PI*R0/n;let g='
     `<path class="c-br" d="M${X} ${T+R0+10} L${X} ${T+R0+16} L${X+Math.PI*R0} ${T+R0+16} L${X+Math.PI*R0} ${T+R0+10}"/>`+tx([X+Math.PI*R0/2,T+R0+34],'half the way around = π × r','g-small');
   return svg(340,190,g,`a circle cut into ${n} slices, and the slices lined up into a shape like a rectangle`)}
 const LESSON=[
- {t:'Meet the circle',html:()=>`${circleSVG('both',0,'',{centre:true})}
-   <p>Every circle has a <b>centre</b>, right in the middle.</p>
-   <p>The <b class="kr">radius (r)</b> goes from the centre to the edge.</p>
-   <p>The <b class="kd">diameter (d)</b> goes all the way across, through the centre. It is two radii put together.</p>
+ {t:'Meet the circle',html:()=>`<p>Look at a pizza from the top. It is a <b>circle</b>.</p>
+   <div class="pizzabox">${pizzaSVG('parts')}</div>
+   <p>The <b class="kr">centre</b> is the dot right in the <b>middle</b>.</p>
+   <p>The <b class="kd">edge</b> is the <b>crust</b>: the line that goes <b>all the way around the outside</b> of the circle. An ant walking on the edge would go round and round and never stop.</p>
+   <div class="rule-box"><div>centre = the middle</div><div>edge = the outside line</div></div>`,
+  check:{q:'Where is the edge of a circle?',opts:['the line all the way around the outside','the dot in the middle','a line across the middle'],ans:'the line all the way around the outside',why:'The edge is the outside line of the circle, like the crust of a pizza.'}},
+ {t:'Radius and diameter',html:()=>`<div class="pzrow"><div class="pizzabox">${pizzaSVG('r')}</div><div class="pizzabox">${pizzaSVG('d')}</div></div>
+   <p><b class="kr">Radius (r):</b> put your finger on the middle dot. Slide it <b>straight out</b> until you touch the crust. That line is the radius. It is like one cut from the middle of the pizza to the crust.</p>
+   <p><b class="kd">Diameter (d):</b> start on the crust, go straight <b>through the middle dot</b>, and keep going to the crust on the other side. It cuts the pizza exactly in half.</p>
+   <p>The diameter is <b>two radii in a row</b>, so it is twice as long.</p>
    <div class="rule-box"><div>d = 2 × r</div><div>r = d ÷ 2</div></div>`,
   check:{q:'A circle has a diameter of 10 cm. What is the radius?',opts:['5 cm','10 cm','20 cm'],ans:'5 cm',why:'The radius is half of the diameter: 10 ÷ 2 = 5 cm.'}},
  {t:'Meet π (pi)',html:()=>`<p>Measure the distance <b>around</b> any circle (the <b>circumference</b>) and the distance <b>across</b> it (the diameter).</p>
@@ -1071,7 +1088,7 @@ const LESSON=[
    <ul><li>Its height is the <b>radius</b>, r.</li><li>Its length is <b>half the way around</b> the circle, which is π × r.</li></ul>
    <div class="rule-box"><div>Area = length × height</div><div>= π × r × r</div><div>= <b>πr²</b></div></div>`,
   init:()=>{const s=document.getElementById('wslider');if(s)s.oninput=()=>{document.getElementById('wcount').textContent=s.value;document.getElementById('wedges').innerHTML=wedgeSVG(+s.value)}},
-  check:{q:'When the slices make a rectangle, how tall is it?',opts:['the radius','the diameter','π'],ans:'the radius',why:'Each slice reaches from the centre to the edge, so the height is the radius, r.'}},
+  check:{q:'When the slices make a rectangle, how tall is it?',opts:['the radius','the diameter','π'],ans:'the radius',why:'Each slice reaches from the middle dot to the crust (the edge), so the height is the radius, r.'}},
  {t:'The 4-step recipe',html:()=>`<ol class="recipe"><li><b>Find r.</b> If you are given the diameter, halve it.</li><li><b>Square r:</b> r × r.</li><li><b>Multiply by 3.14.</b></li><li><b>Write the units squared</b>: cm², m².</li></ol>
    <div class="worked"><h3>Example 1: r = 4 cm</h3><div>1. r = 4 cm</div><div>2. r² = 4 × 4 = 16</div><div>3. A = 3.14 × 16 = 50.24</div><div>4. <b>A = 50.24 cm²</b></div></div>
    <div class="worked"><h3>Example 2: d = 10 cm</h3><div>1. r = 10 ÷ 2 = 5 cm</div><div>2. r² = 5 × 5 = 25</div><div>3. A = 3.14 × 25 = 78.5</div><div>4. <b>A = 78.5 cm²</b></div></div>
@@ -1103,9 +1120,9 @@ function circlePathHTML(){const c=loadCircle(),passed=c.passed||{},stepsDone=(c.
     <p>Learn why the area of a circle is π × r × r, then practise step by step. Each level unlocks when you get <b>5 right on the first try</b>.</p>
     <div class="cprog"><div class="bar"><i style="width:${stepsDone/7*100}%"></i></div><span>${stepsDone} of 7 done</span></div>
     ${!c.lesson?`<div class="btnrow"><button class="btn" id="clesson">Start the lesson</button></div>`:nextLv?`<div class="btnrow"><button class="btn" data-clevel="${nextLv.n}">Continue: Level ${nextLv.n}</button><button class="btn ghost small" id="clesson">Review the lesson</button></div>`:`<div class="todaynote yes">★ Circle Star! You finished every level. Circle questions now show up in your daily practice.</div><div class="btnrow"><button class="btn ghost small" id="clesson">Review the lesson</button></div>`}</section>
-  <section class="panel cpath"><div class="cstep ${c.lesson?'done':'open'}"><span class="cnum">${c.lesson?'✓':'0'}</span><div><b>Lesson</b><small>circles, π, r², why A = πr²</small></div><button class="btn small ${c.lesson?'ghost':''}" id="clesson2">${c.lesson?'Review':'Start'}</button></div>
+  <section class="panel cpath"><div class="cstep ${c.lesson?'done':'open'}"><span class="cnum">${c.lesson?'✓':'0'}</span><div><b>Lesson</b><small>centre, edge, radius, π, r², why A = πr²</small></div><button class="btn small ${c.lesson?'ghost':''}" id="clesson2">${c.lesson?'Review':'Start'}</button></div>
     ${CIRCLE_LEVELS.map(l=>{const done=!!passed[l.n],open=circleUnlocked(l.n);return `<div class="cstep ${done?'done':open?'open':'locked'}"><span class="cnum">${done?'★':l.n}</span><div><b>${l.n===6?'':'Level '+l.n+': '}${l.name}</b><small>${l.sub} · ${l.need} right first try</small></div>${open?`<button class="btn small ${done?'ghost':''}" data-clevel="${l.n}">${done?'Practise again':'Start'}</button>`:'<span class="lock" aria-label="locked">🔒</span>'}</div>`}).join('')}</section>
-  <p class="parent">부모님께: 설명(6쪽, 쪽마다 확인 문제) → 1단계 반지름·지름 → 2단계 제곱 → 3단계 반지름으로 넓이 → 4단계 지름으로 넓이 → 5단계 생활 문제 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열려요. 틀리면 같은 종류 문제가 더 나와요. π는 3.14를 쓰고, 계산기 π 버튼으로 구한 답도 정답이에요.</p>`}
+  <p class="parent">부모님께: 설명(7쪽, 쪽마다 확인 문제) → 1단계 반지름·지름 → 2단계 제곱 → 3단계 반지름으로 넓이 → 4단계 지름으로 넓이 → 5단계 생활 문제 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열려요. 틀리면 같은 종류 문제가 더 나와요. π는 3.14를 쓰고, 계산기 π 버튼으로 구한 답도 정답이에요.</p>`}
 function circleResults(){stopClock();app.classList.remove('wide');window.scrollTo({top:0});const n=S.level,L=CIRCLE_LEVELS[n-1],f=S.res.filter(x=>x.r==='first').length,tot=S.res.length,ok=f>=S.need;
   if(ok){const c=loadCircle();c.passed=c.passed||{};c.passed[n]=true;saveCircle(c)}
   const next=CIRCLE_LEVELS[n];
@@ -1116,7 +1133,7 @@ function circleResults(){stopClock();app.classList.remove('wide');window.scrollT
   <div class="btnrow">${ok&&next?`<button class="btn" id="cnext">Start Level ${next.n}</button>`:''}${!ok?`<button class="btn" id="cagain">Try Level ${n} again</button><button class="btn ghost" id="crev">Review the lesson</button>`:''}<button class="btn ghost" id="chome">Circle path</button></div>`;
   if(ok)confetti();
   const b=id=>document.getElementById(id);if(b('cnext'))b('cnext').onclick=()=>startLevel(n+1);if(b('cagain'))b('cagain').onclick=()=>startLevel(n);
-  if(b('crev'))b('crev').onclick=()=>circleLesson(n<=2?0:n<=3?2:3);b('chome').onclick=()=>{try{localStorage.setItem('mathHomeTab','circle')}catch(e){}home()}}
+  if(b('crev'))b('crev').onclick=()=>circleLesson(n===1?0:n===2?3:5);b('chome').onclick=()=>{try{localStorage.setItem('mathHomeTab','circle')}catch(e){}home()}}
 
 const TOPICS={mul:{name:'Multiplication',sub:'3-digit × 1-digit and 2-digit',icon:'×',color:'t-mul',make:()=>R()<.4?mul1():mul2()},
   div:{name:'Division',sub:'4-digit ÷ 1-digit, 3-digit ÷ 2-digit',icon:'÷',color:'t-div',make:div},
