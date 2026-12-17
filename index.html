@@ -310,6 +310,10 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .pizzabox{background:var(--paper);border-radius:16px;padding:8px}
 .pizzabox svg.geo{max-width:470px;width:100%;display:block;margin:0 auto}
 .pzrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.drawit{background:var(--t-geo);border-radius:16px;padding:12px 16px}
+.drawit h3{font-size:1.1rem;margin-bottom:4px}
+.drawit ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;line-height:1.5}
+.soldraw svg.geo{max-width:300px;display:block}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -979,9 +983,10 @@ function probSolve(i){const g=i==null?pick(PS):PS[i];const o=g();
 const f2=x=>String(+(+x).toFixed(2));
 const PI=3.14;
 function circleSVG(mode,val,unit,opts){opts=opts||{};const cx=150,cy=105,R=82;let g=`<circle class="c-fill" cx="${cx}" cy="${cy}" r="${R}"/>`;
-  if(mode==='r'||mode==='both'){const p=P(cx,cy,R,28);g+=ln([cx,cy],p,'c-r')+tx(P(cx,cy,R*.55,28+16),mode==='both'?'r':`r = ${val} ${unit}`,'g-lbl')}
+  if(mode==='both'){const p=P(cx,cy,R,28);g+=ln([cx,cy],p,'c-r')+tx(P(cx,cy,R*.55,28+16),'r','g-lbl')}
+  if(mode==='r'){g+=ln([cx,cy],[cx+R,cy],'c-r')+tx([cx+R/2,cy-14],`r = ${val} ${unit}`,'g-lbl')}
   if(mode==='d'||mode==='both'){g+=ln([cx-R,cy],[cx+R,cy],'c-d')+tx([cx,cy+(mode==='both'?24:-16)],mode==='both'?'d':`d = ${val} ${unit}`,'g-lbl2')}
-  g+=dot([cx,cy]);if(opts.centre)g+=tx([cx-8,cy-14],'centre','g-small','end');
+  g+=dot([cx,cy]);if(opts.caption)g+=tx([cx,cy+R+16],opts.caption,'g-small');if(opts.centre)g+=tx([cx-8,cy-14],'centre','g-small','end');
   return svg(300,210,g,mode==='d'?'a circle with its diameter marked':'a circle with its radius marked')}
 // working for 3.14 × N, split so it can be done by hand
 function piTimes(N){const a=3*N,b=+(0.14*N).toFixed(2),t=+(PI*N).toFixed(2);
@@ -996,13 +1001,41 @@ function areaTraps(r,d){const t=[{v:+(PI*2*r).toFixed(2),msg:`Careful: r² means
   {v:r*r,msg:`You found r², but forgot to multiply by π (3.14).`},{v:+(PI*r).toFixed(2),msg:`Don’t forget to square r first: r × r.`},{v:+(PI*r*2).toFixed(2),msg:''}];
   if(d){t.push({v:+(PI*d*d).toFixed(2),msg:`It looks like you used the diameter. Halve it first to get the radius.`},{v:+(PI*d).toFixed(2),msg:`That is the distance around the circle. For area, halve the diameter and use r × r.`},{v:d*d,msg:`Use the radius (half the diameter), square it, then multiply by 3.14.`})}
   return t.filter(x=>x.msg)}
+// story problems: she draws the circle herself first (seen from above), then uses A = 3.14 × r × r
+const NAMES=[['Kaylee','Rory'],['Maya','Noah'],['Ava','Liam'],['Priya','Ethan'],['Sofia','Owen'],['Mia','Jordan'],['Zoe','Leo'],['Hana','Ben']];
+const STORIES=[
+ {g:'r',u:'ft',v:[8,9,10,11,12,14],obj:'pool',t:(A,B,v,u)=>`${A} and ${B} have a round swimming pool. The pool has a cover that fits snugly over the top of it. The radius of the pool is <b>${v} ${u}</b>. What is the <b>surface area of the cover</b>?`,want:'The cover fits snugly, so it is exactly the same circle as the top of the pool. Its surface area is the area of that circle.'},
+ {g:'d',u:'ft',v:[10,12,14,16],obj:'trampoline',t:(A,B,v,u)=>`${A}’s trampoline is <b>${v} ${u} across</b>. What is the area of the jumping mat?`,want:'The jumping mat is the circle you see from above, so we need the area of the circle.'},
+ {g:'r',u:'in',v:[18,20,24],obj:'table top',t:(A,B,v,u)=>`${A} is making a cloth to cover the top of a round table. The table top has a radius of <b>${v} ${u}</b>. How much fabric is needed to cover just the top?`,want:'The cloth covers the whole round top, so we need the area of the circle.'},
+ {g:'d',u:'cm',v:[20,24,30],obj:'cake',t:(A,B,v,u)=>`${A} baked a round cake with a diameter of <b>${v} ${u}</b>. ${B} wants to cover the top with icing. What is the area of the top of the cake?`,want:'The icing covers the whole top of the cake, which is a circle.'},
+ {g:'r',u:'m',v:[3,4,5,6,7],obj:'garden',t:(A,B,v,u)=>`${A} and ${B} are planting a round flower garden. A rope tied to a stake in the very middle reaches <b>${v} ${u}</b> to the edge of the garden. How much ground does the garden cover?`,want:'“How much ground it covers” means the area of the circle.'},
+ {g:'d',u:'in',v:[20,24,30,36],obj:'window',t:(A,B,v,u)=>`A round window in ${A}’s house is <b>${v} ${u} across</b>. How much glass is in the window?`,want:'The glass fills the whole circle, so we need its area.'},
+ {g:'r',u:'ft',v:[3,4,5],obj:'rug',t:(A,B,v,u)=>`${A} has a round rug. From the middle of the rug to its edge is <b>${v} ${u}</b>. What area of floor does the rug cover?`,want:'The floor under the rug is a circle, so we need the area of the circle.'},
+ {g:'d',u:'m',v:[20,24,30],obj:'skating rink',t:(A,B,v,u)=>`The town builds a round outdoor skating rink with a diameter of <b>${v} ${u}</b>. ${A} and ${B} want to know: what is the area of the ice?`,want:'The ice fills the whole circle, so we need its area.'},
+ {g:'r',u:'m',v:[3,4,5,6],obj:'wet lawn',t:(A,B,v,u)=>`A sprinkler in ${A}’s yard sprays water <b>${v} ${u}</b> in every direction. What area of lawn gets wet?`,want:'The water makes a circle around the sprinkler. The sprinkler is the middle dot.'},
+ {g:'d',u:'in',v:[12,14,16],obj:'pizza',t:(A,B,v,u)=>`${A} and ${B} order a pizza with a diameter of <b>${v} ${u}</b>. What is the area of the top of the pizza?`,want:'The top of the pizza is a circle, so we need its area.'},
+ {g:'r',u:'cm',v:[10,12,15],obj:'clock',t:(A,B,v,u)=>`The clock in ${A}’s classroom has a radius of <b>${v} ${u}</b>. What is the area of the clock face?`,want:'The clock face is a circle, so we need its area.'},
+ {g:'d',u:'in',v:[12,14,16,18],obj:'drum',t:(A,B,v,u)=>`${A} plays a drum. The top of the drum is a circle <b>${v} ${u} across</b>. What is the area of the drum top?`,want:'The drum top is a circle, so we need its area.'},
+ {g:'r',u:'in',v:[8,9,10,12],obj:'mirror',t:(A,B,v,u)=>`${A} and ${B} hang a round mirror with a radius of <b>${v} ${u}</b>. How much glass is in the mirror?`,want:'The glass fills the whole circle, so we need its area.'}];
+function drawGuide(st,v){return `<div class="drawit"><h3>Draw it first</h3><ol>
+  <li>Imagine you are a bird looking <b>down</b> at the ${st.obj}. From the top, it looks like a <b>circle</b>.</li>
+  <li>On your scratch paper, draw a big circle. That is the ${st.obj}.</li>
+  <li>Put a dot right in the <b>middle</b>.</li>
+  <li>${st.g==='r'?`The story tells you how far it is from the middle to the edge. Draw a line from the dot <b>out to the edge</b> and write <b>${v} ${st.u}</b> on it. That is the <b>radius</b>.`:`The story tells you how far it is <b>all the way across</b>. Draw a line from edge to edge <b>through the dot</b> and write <b>${v} ${st.u}</b> on it. That is the <b>diameter</b>.`}</li>
+  <li>Now find the area: <b>A = 3.14 × r × r</b>.</li></ol></div>`}
+function circleStory(){const st=pick(STORIES),[A,B]=pick(NAMES),v=pick(st.v),r=st.g==='d'?v/2:v,u=st.u,Ar=+(PI*r*r).toFixed(2);
+  return CQ(5,{kind:'dec',ans:Ar,alt:Math.PI*r*r,tol:0.051,unit:u+'²',traps:areaTraps(r,st.g==='d'?v:0),
+   q:`<p class="word">${st.t(A,B,v,u)}</p><p class="ask" style="font-size:1rem">Use <b>π = 3.14</b>.</p>${drawGuide(st,v)}`,
+   hint:`Look at your drawing. Is your line from the middle to the edge (radius), or all the way across (diameter)? If it goes across, halve it first.`,
+   sol:`<div><b>Your drawing should look like this:</b></div><div class="soldraw">${circleSVG(st.g,v,u,{caption:st.obj+', seen from above'})}</div>
+   <div><b>What does the question want?</b> ${st.want}</div>`+areaSol(r,st.g==='d',v,u)})}
 const CQ=(lv,o)=>Object.assign({topic:'circle',level:lv},o);
 const CIRCLE_LEVELS=[
  {n:1,name:'Radius & diameter',sub:'r = d ÷ 2 and d = 2 × r',need:5},
  {n:2,name:'Squaring: r²',sub:'r² means r × r',need:5},
  {n:3,name:'Area when you know r',sub:'A = 3.14 × r × r',need:5},
  {n:4,name:'Area when you know d',sub:'halve first, then the formula',need:5},
- {n:5,name:'Real-life circles',sub:'pizzas, gardens, trampolines',need:5},
+ {n:5,name:'Story problems: draw it!',sub:'pool covers, gardens, pizzas · draw it first',need:5},
  {n:6,name:'Circle challenge',sub:'everything mixed',need:6}];
 const CGEN={
  1(){const unit=pick(['cm','m','mm']);if(R()<.55){const r=ri(2,25),d=2*r;return CQ(1,{kind:'int',ans:r,unit,q:`<p class="ask">The <b>diameter</b> is ${d} ${unit}. What is the <b>radius</b>?</p>${circleSVG('d',d,unit)}`,
@@ -1017,22 +1050,7 @@ const CGEN={
    q:`<p class="ask">Find the <b>area</b> of the circle. Use <b>π = 3.14</b>.</p>${circleSVG('r',r,unit)}`,hint:`A = π × r × r. First r × r, then × 3.14.`,sol:areaSol(r,false,0,unit)})},
  4(){const r=ri(1,12),d=2*r,unit=pick(['cm','cm','m']),A=+(PI*r*r).toFixed(2);return CQ(4,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,d),
    q:`<p class="ask">Find the <b>area</b> of the circle. Use <b>π = 3.14</b>.</p>${circleSVG('d',d,unit)}`,hint:`This shows the diameter. Halve it to get r, then A = 3.14 × r × r.`,sol:areaSol(r,true,d,unit)})},
- 5(){const c=pick([
-   ['A pizza has a <b>diameter of {v} cm</b>. What is the area of the top of the pizza?','d','cm',[20,24,30,36]],
-   ['A round garden has a <b>radius of {v} m</b>. How much ground does it cover?','r','m',[2,3,4,5,6]],
-   ['A trampoline is <b>{v} m across</b> (its diameter). What is the area of the jumping mat?','d','m',[2,4,6]],
-   ['A wall clock has a <b>radius of {v} cm</b>. What is the area of its face?','r','cm',[10,12,15]],
-   ['A round rug has a <b>diameter of {v} m</b>. What area of floor does it cover?','d','m',[2,4]],
-   ['A cookie has a <b>diameter of {v} cm</b>. What is the area of the top of the cookie?','d','cm',[6,8,10,12]],
-   ['A sprinkler sprays water <b>{v} m</b> in every direction. What area of lawn does it water?','r','m',[3,4,5,7]],
-   ['A drum has a round top with a <b>radius of {v} cm</b>. What is the area of the drum top?','r','cm',[9,11,14]],
-   ['A round pool cover must fit a pool that is <b>{v} m across</b>. What is the area of the cover?','d','m',[4,6,8]],
-   ['A frisbee has a <b>diameter of {v} cm</b>. What is its area?','d','cm',[22,24,26]]]);
-   const v=pick(c[3]),r=c[1]==='d'?v/2:v,unit=c[2],A=+(PI*r*r).toFixed(2);
-   return CQ(5,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,c[1]==='d'?v:0),
-   q:`<p class="word">${c[0].replace('{v}',v)}</p><p class="ask" style="font-size:1rem">Use <b>π = 3.14</b>.</p>`,
-   hint:c[1]==='d'?`Is the number a radius or a diameter? “Across” or “diameter” means halve it first.`:`“In every direction” or “radius” means from the middle out to the outside line: that is r.`,
-   sol:`<div>${c[1]==='d'?`The story gives the <b>diameter</b>.`:`The story gives the <b>radius</b>.`}</div>`+areaSol(r,c[1]==='d',v,unit)})},
+ 5(){return circleStory()},
  6(){const lv=pick([1,2,3,3,4,4,5,5,5]);const q=CGEN[lv]();q.level=6;return q}
 };
 function circleQ(lv){return CGEN[lv]()}
