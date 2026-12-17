@@ -326,6 +326,8 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .sitem .fb{font-size:.92rem}
 .sheetcard{padding:20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(160deg,var(--t-geo),var(--card))}
 .sheetcard h2{font-size:1.3rem}.sheetcard p{margin:4px 0 0;max-width:52ch}
+.whybox{background:var(--card);border-left:4px solid var(--bad);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:.95rem;line-height:1.5}
+.sitem .whybox{margin:0;font-size:.88rem}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -1036,12 +1038,30 @@ function drawGuide(st,v){return `<div class="drawit"><h3>Draw it first</h3><ol>
   <li>${st.g==='r'?`The story tells you how far it is from the middle to the edge. Draw a line from the dot <b>out to the edge</b> and write <b>${v} ${st.u}</b> on it. That is the <b>radius</b>.`:`The story tells you how far it is <b>all the way across</b>. Draw a line from edge to edge <b>through the dot</b> and write <b>${v} ${st.u}</b> on it. That is the <b>diameter</b>.`}</li>
   <li>Now find the area: <b>A = 3.14 × r × r</b>.</li></ol></div>`}
 function circleStory(){const st=pick(STORIES),[A,B]=pick(NAMES),v=pick(st.v),r=st.g==='d'?v/2:v,u=st.u,Ar=+(PI*r*r).toFixed(2);
-  return CQ(5,{kind:'dec',ans:Ar,alt:Math.PI*r*r,tol:0.051,unit:u+'²',traps:areaTraps(r,st.g==='d'?v:0),
+  return CQ(5,{cr:r,cd:st.g==='d'?v:0,kind:'dec',ans:Ar,alt:Math.PI*r*r,tol:0.051,unit:u+'²',traps:areaTraps(r,st.g==='d'?v:0),
    q:`<p class="word">${st.t(A,B,v,u)}</p><p class="ask" style="font-size:1rem">Use <b>π = 3.14</b>.</p>${drawGuide(st,v)}`,
    hint:`Look at your drawing. Is your line from the middle to the edge (radius), or all the way across (diameter)? If it goes across, halve it first.`,
    sol:`<div><b>Your drawing should look like this:</b></div><div class="soldraw">${circleSVG(st.g,v,u,{caption:st.obj+', seen from above'})}</div>
    <div><b>What does the question want?</b> ${st.want}</div>`+areaSol(r,st.g==='d',v,u)})}
 const UNITS=['cm','m','km','mm','in','ft','mi'];
+function circDiag(v,r,d){const N=r*r,A=PI*N,near=(x,t)=>Math.abs(v-x)<=(t||0.051)||(x>50&&Math.abs(v-x)/x<0.002),F=x=>f2(x);
+  const cand=[
+   d&&[PI*d*d,`You used the <b>diameter</b> (${d}) in the formula. The formula needs the <b>radius</b>, which is half of the diameter: r = ${d} ÷ 2 = <b>${r}</b>. Using the diameter makes the answer 4 times too big.`],
+   d&&[PI*d*d/2,`You squared the diameter and then halved it. Do it the other way round: <b>halve first</b> (r = ${d} ÷ 2 = ${r}), then square: ${r} × ${r} = ${N}.`],
+   d&&[d*d,`You used the diameter and forgot π. Halve first: r = ${r}. Then r × r = ${N}, then × 3.14.`],
+   d&&[PI*d,`That is 3.14 × ${d}, the distance <b>around</b> the circle, not the area. Maybe you did r × 2 instead of r × r? For area: r = ${d} ÷ 2 = ${r}, then r × r = ${N}, then 3.14 × ${N}.`],
+   [PI*2*r,`You did <b>r × 2</b> instead of <b>r × r</b>. The little 2 in r² means “times itself”: ${r} × ${r} = <b>${N}</b>, not ${r} × 2 = ${2*r}.`],
+   [N,`You found r² = ${N}. Well done! But you stopped one step early: now multiply by π. <b>3.14 × ${N}</b>.`],
+   [PI*r,`You multiplied 3.14 × ${r}, but skipped squaring. First r × r = ${r} × ${r} = <b>${N}</b>, then 3.14 × ${N}.`],
+   [3*N,`You used <b>3</b> for π. The question says use <b>3.14</b>: 3.14 × ${N}, not 3 × ${N}.`],
+   [2*r,`You found 2 × r. For area you need r × r = ${N}, then × 3.14.`],
+   [PI+N,`You <b>added</b> 3.14. The formula multiplies: 3.14 <b>×</b> ${N}.`],
+   [PI*N*N,`You squared twice. r² is ${N}, so the area is 3.14 × ${N}.`]].filter(Boolean);
+  for(const [x,m] of cand)if(near(x))return m;
+  for(const k of [10,100,1000,0.1,0.01])if(near(A*k)||near(Math.PI*N*k))return `Your digits look right, but the <b>decimal point</b> is in the wrong place. 3.14 × ${N} = <b>${F(A)}</b>. Count the decimal places: 3.14 has 2, so the answer has 2.`;
+  if(Math.abs(v-A)/A<0.06)return `Your method is right, but the multiplication slipped a little. Check 3.14 × ${N}: 3 × ${N} = ${3*N}, 0.14 × ${N} = ${F(0.14*N)}, then add them.`;
+  if(Math.abs(v-PI*(N+1))<0.1||Math.abs(v-PI*(r+1)*(r+1))/A<0.02)return `Check r × r again: ${r} × ${r} = <b>${N}</b>.`;
+  return d?`Let’s check each step. Did you halve the diameter first (r = ${r})? Then r × r = ${N}, then × 3.14.`:`Let’s check each step: r = ${r}, then r × r = ${N}, then 3.14 × ${N}.`}
 const CQ=(lv,o)=>Object.assign({topic:'circle',level:lv},o);
 const CIRCLE_LEVELS=[
  {n:1,name:'Radius & diameter',sub:'r = d ÷ 2 and d = 2 × r',need:5},
@@ -1059,9 +1079,9 @@ const CGEN={
    if(t<.3){return CQ(2,{kind:'int',ans:r*r,q:`<p class="ask">What is <b>${r}²</b>?</p>`,hint:`${r}² means ${r} × ${r}.`,traps:[{v:2*r,msg:`${r}² is not ${r} × 2. It means ${r} × ${r}.`},{v:+(String(r)+'2'),msg:`The little 2 means “times itself”: ${r} × ${r}.`}],sol:`<div>${r}² = ${r} × ${r} = <b>${r*r}</b></div><div class="chk">Not ${r} × 2 = ${2*r}.</div>`})}
    if(t<.75){return CQ(2,{kind:'int',ans:r*r,q:`<p class="ask">A circle has radius <b>r = ${r} cm</b>. What is <b>r²</b>?</p>${circleSVG('r',r,'cm')}`,hint:`r² means r × r.`,traps:[{v:2*r,msg:`That is r × 2. r² means r × r = ${r} × ${r}.`}],sol:`<div>r² = r × r = ${r} × ${r} = <b>${r*r}</b></div><div class="chk">Not ${r} × 2 = ${2*r}.</div>`})}
    const d=2*r;return CQ(2,{kind:'int',ans:r*r,q:`<p class="ask">A circle has diameter <b>d = ${d} cm</b>. Find the radius, then find <b>r²</b>.</p>${circleSVG('d',d,'cm')}`,hint:`First r = ${d} ÷ 2. Then r × r.`,traps:[{v:d*d,msg:`That is d × d. Halve the diameter first, then square the radius.`},{v:2*r,msg:`r² means r × r, not r × 2.`}],sol:`<div>r = ${d} ÷ 2 = ${r}</div><div>r² = ${r} × ${r} = <b>${r*r}</b></div>`})},
- 3(){const r=ri(1,12),unit=pick(UNITS),A=+(PI*r*r).toFixed(2);return CQ(3,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r),
+ 3(){const r=ri(1,12),unit=pick(UNITS),A=+(PI*r*r).toFixed(2);return CQ(3,{cr:r,cd:0,kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r),
    q:`<p class="ask">Find the <b>area</b> of the circle. Use <b>π = 3.14</b>.</p>${circleSVG('r',r,unit)}`,hint:`A = π × r × r. First r × r, then × 3.14.`,sol:areaSol(r,false,0,unit)})},
- 4(){const r=ri(1,12),d=2*r,unit=pick(UNITS),A=+(PI*r*r).toFixed(2);return CQ(4,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,d),
+ 4(){const r=ri(1,12),d=2*r,unit=pick(UNITS),A=+(PI*r*r).toFixed(2);return CQ(4,{cr:r,cd:d,kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,d),
    q:`<p class="ask">Find the <b>area</b> of the circle. Use <b>π = 3.14</b>.</p>${circleSVG('d',d,unit)}`,hint:`This shows the diameter. Halve it to get r, then A = 3.14 × r × r.`,sol:areaSol(r,true,d,unit)})},
  5(){return circleStory()},
  6(){const lv=pick([1,2,3,3,4,4,5,5,5]);const q=CGEN[lv]();q.level=6;return q}
@@ -1165,14 +1185,14 @@ function circleSheet(sheet){stopClock();app.classList.add('wide');window.scrollT
     <p class="hint2">Watch the units, and check whether each circle shows the <b class="kr">radius</b> or the <b class="kd">diameter</b>.</p>
     <div class="sheet">${sheet.map((x,i)=>`<div class="sitem ${x.st}"><div class="slabel">${x.l}.</div>${circleSVG(x.g,x.v,x.u,{big:true})}
       <div class="sans"><label for="sh${i}">A =</label><input class="n" id="sh${i}" inputmode="decimal" autocomplete="off" value="${escH(x.you||'')}" ${x.st==='ok'?'readonly':''}><span class="unit">${x.u}²</span></div>
-      ${x.st==='ok'?'<div class="smsg ok">Right!</div>':x.st==='no'?`<div class="smsg no">${x.msg||'Not quite. Try again.'}</div><button class="btn ghost small" data-steps="${i}">${x.open?'Hide steps':'Show steps'}</button>${x.open?`<div class="fb try"><div class="work">${areaSol(x.r,x.g==='d',x.v,x.u)}</div></div>`:''}`:''}</div>`).join('')}</div>
+      ${x.st==='ok'?'<div class="smsg ok">Right!</div>':x.st==='no'?`<div class="smsg no">Not quite.</div><div class="whybox">${x.msg}</div><button class="btn ghost small" data-steps="${i}">${x.open?'Hide steps':'Show steps'}</button>${x.open?`<div class="fb try"><div class="work">${areaSol(x.r,x.g==='d',x.v,x.u)}</div></div>`:''}`:''}</div>`).join('')}</div>
     ${right===6?`<div class="todaynote yes">All 6 right! Great work.</div>`:''}</section>
     <div class="btnrow"><button class="btn" id="scheck">${checked?'Check again':'Check my answers'}</button><button class="btn ghost small" id="snew">New sheet</button></div></div>
   ${SCRATCH}</div>`;
   initPad(pad);
   const save=()=>sheet.forEach((x,i)=>{x.you=document.getElementById('sh'+i).value});
   document.getElementById('scheck').onclick=()=>{save();sheet.forEach(x=>{if(x.st==='ok')return;const v=Number(String(x.you||'').replace(/[,\s]/g,''));if(!String(x.you||'').trim()){x.st='';return}
-      if(Math.abs(v-x.ans)<0.051||Math.abs(v-x.alt)<0.051){x.st='ok';x.open=false}else{x.st='no';const t=x.traps.find(t=>Math.abs(v-t.v)<0.051);x.msg=t?t.msg:''}});
+      if(Math.abs(v-x.ans)<0.051||Math.abs(v-x.alt)<0.051){x.st='ok';x.open=false}else{x.st='no';x.msg=isNaN(v)?'Use only numbers and a decimal point.':circDiag(v,x.r,x.g==='d'?x.v:0)}});
     circleSheet(sheet);if(sheet.every(x=>x.st==='ok'))confetti()};
   document.getElementById('snew').onclick=()=>circleSheet();
   document.getElementById('shome').onclick=()=>{try{localStorage.setItem('mathHomeTab','circle')}catch(e){}home()};
@@ -1248,7 +1268,7 @@ function saveLog(l){try{localStorage.setItem('mathLog',JSON.stringify(l))}catch(
 function getLimit(){try{const v=localStorage.getItem('mathTimer');return v==null?20:+v}catch(e){return 20}}
 function setLimit(v){try{localStorage.setItem('mathTimer',String(v))}catch(e){}}
 /* mistake notebook: missed questions are kept (across days) until answered right on the first try */
-const NOTE_KEYS=['alt','tol','traps','level','steps','mental','strategy','topic','kind','ans','q','sol','hint','unit','pre','labels','opts','fa','fb','mixed','simplest','noWhole','lo','hi','mode','target'];
+const NOTE_KEYS=['cr','cd','alt','tol','traps','level','steps','mental','strategy','topic','kind','ans','q','sol','hint','unit','pre','labels','opts','fa','fb','mixed','simplest','noWhole','lo','hi','mode','target'];
 function loadNotes(){try{return JSON.parse(localStorage.getItem('mathNotes')||'[]')}catch(e){return []}}
 function saveNotes(n){try{localStorage.setItem('mathNotes',JSON.stringify(n))}catch(e){}}
 function addNote(q){const notes=loadNotes();const ex=q.noteId&&notes.find(n=>n.id===q.noteId);
@@ -1487,6 +1507,7 @@ const num=id=>{const el=document.getElementById(id);if(!el)return null;const v=e
 function grade(q){ // returns {ok, empty, msg}
   if(q.kind==='dec'||q.kind==='multi'){const v=numF('a1');if(v==='')return{empty:1};if(isNaN(v))return{ok:false,msg:'Use only numbers (and a decimal point if you need one).'};
     const tol=q.tol||0.005;if(Math.abs(v-q.ans)<tol||(q.alt!=null&&Math.abs(v-q.alt)<tol))return{ok:true};
+    if(q.cr!=null)return{ok:false,msg:circDiag(v,q.cr,q.cd)};
     const tr=(q.traps||[]).find(t=>Math.abs(v-t.v)<tol);return{ok:false,msg:tr?tr.msg:''}}
   if(q.kind==='ratio'){const a=num('a1'),b=num('a2');if(a===''||b==='')return{empty:1,msg:'Fill in both parts of the ratio.'};if(isNaN(a)||isNaN(b)||!a||!b)return{ok:false};
     if(a*q.ans[1]!==b*q.ans[0])return{ok:false,msg:a*q.ans[0]===b*q.ans[1]?'Check the order: the first thing named goes first.':''};return{ok:true}}
@@ -1527,10 +1548,10 @@ function act(){const q=S.qs[S.i];
     fb.innerHTML=`<div class="fb good"><h3>${S.tries?'Got it!':pick(['Correct!','Yes! Well done.','Great work!','Exactly right!','You got it!','Brilliant!'])}</h3>${g.note?`<div>${g.note}</div>`:''}<div class="work">${q.sol}</div></div>`;return}
   if(S.tries===0){S.tries=1;inputs.forEach(i=>i.classList.add('no'));
     if(q.kind==='multi'){openSteps();fb.innerHTML=`<div class="fb try"><h3>Not quite. Let’s break it into steps.</h3><div>Fill in each step above. Green means the step is right. Then try your answer again.</div></div>`}
-    else fb.innerHTML=`<div class="fb try"><h3>Not quite. Try once more.</h3><div>${g.msg?g.msg+' ':''}${q.hint}</div></div>`;
+    else fb.innerHTML=`<div class="fb try"><h3>Not quite. Try once more.</h3><div>${q.cr!=null&&g.msg?`<b>What went wrong:</b> ${g.msg}`:(g.msg?g.msg+' ':'')+q.hint}</div></div>`;
     inputs.forEach(i=>i.addEventListener('input',()=>i.classList.remove('no'),{once:true}));return}
   record(q,'miss',yourAns(q));lock(inputs,'no');
-  fb.innerHTML=`<div class="fb bad"><h3>Let’s look at how it works.</h3>${g.msg?`<div style="margin-bottom:6px"><b>${g.msg}</b></div>`:''}<div class="work">${q.sol}</div><div class="saved">♥ Saved to your mistake notebook. You can try it again later.</div></div>`}
+  fb.innerHTML=`<div class="fb bad"><h3>Let’s look at how it works.</h3>${g.msg?`<div class="whybox"><b>What went wrong:</b> ${g.msg}</div>`:''}<div class="work">${q.sol}</div><div class="saved">♥ Saved to your mistake notebook. You can try it again later.</div></div>`}
 function lock(inputs,c){S.locked=true;inputs.forEach(i=>{i.readOnly=true;i.classList.remove('no');if(c)i.classList.add(c)});app.querySelectorAll('input.st').forEach(i=>i.readOnly=true);
   const q=S.qs[S.i];if(q&&q.mental){const mp=app.querySelector('.mentalpanel');if(mp&&!mp.querySelector('.stratname'))mp.insertAdjacentHTML('beforeend',`<div class="stratname">Strategy: ${q.strategy}</div>`)}
   const go=document.getElementById('go');go.textContent=S.i+1>=S.qs.length?'See results':'Next';go.focus({preventScroll:true})}
