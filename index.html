@@ -314,6 +314,18 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .drawit h3{font-size:1.1rem;margin-bottom:4px}
 .drawit ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;line-height:1.5}
 .soldraw svg.geo{max-width:300px;display:block}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.sitem{border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
+.sitem.ok{border-color:var(--mint);background:var(--mint-soft)}.sitem.no{border-color:var(--bad)}
+.sitem svg.geo{max-width:200px;display:block;margin:0 auto}
+.slabel{position:absolute;top:8px;left:12px;font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.sans{display:flex;align-items:center;gap:6px}.sans label{font-weight:800;flex:none}.sans .unit{flex:none}
+.sans input.n{flex:1;min-width:0;width:auto;font-size:1.2rem;padding:6px}
+.g-big{fill:var(--berry);font:800 25px var(--f-num)}.g-big2{fill:var(--violet);font:800 25px var(--f-num)}
+.smsg{font-weight:800;font-size:.9rem}.smsg.ok{color:var(--mint)}.smsg.no{color:var(--bad)}
+.sitem .fb{font-size:.92rem}
+.sheetcard{padding:20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(160deg,var(--t-geo),var(--card))}
+.sheetcard h2{font-size:1.3rem}.sheetcard p{margin:4px 0 0;max-width:52ch}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -984,8 +996,8 @@ const f2=x=>String(+(+x).toFixed(2));
 const PI=3.14;
 function circleSVG(mode,val,unit,opts){opts=opts||{};const cx=150,cy=105,R=82;let g=`<circle class="c-fill" cx="${cx}" cy="${cy}" r="${R}"/>`;
   if(mode==='both'){const p=P(cx,cy,R,28);g+=ln([cx,cy],p,'c-r')+tx(P(cx,cy,R*.55,28+16),'r','g-lbl')}
-  if(mode==='r'){g+=ln([cx,cy],[cx+R,cy],'c-r')+tx([cx+R/2,cy-14],`r = ${val} ${unit}`,'g-lbl')}
-  if(mode==='d'||mode==='both'){g+=ln([cx-R,cy],[cx+R,cy],'c-d')+tx([cx,cy+(mode==='both'?24:-16)],mode==='both'?'d':`d = ${val} ${unit}`,'g-lbl2')}
+  if(mode==='r'){g+=ln([cx,cy],[cx+R,cy],'c-r')+tx([opts.big?cx+4:cx+R/2,cy-(opts.big?20:14)],`r = ${val} ${unit}`,opts.big?'g-big':'g-lbl')}
+  if(mode==='d'||mode==='both'){g+=ln([cx-R,cy],[cx+R,cy],'c-d')+tx([cx,cy+(mode==='both'?24:opts.big?-20:-16)],mode==='both'?'d':`d = ${val} ${unit}`,opts.big?'g-big2':'g-lbl2')}
   g+=dot([cx,cy]);if(opts.caption)g+=tx([cx,cy+R+16],opts.caption,'g-small');if(opts.centre)g+=tx([cx-8,cy-14],'centre','g-small','end');
   return svg(300,210,g,mode==='d'?'a circle with its diameter marked':'a circle with its radius marked')}
 // working for 3.14 × N, split so it can be done by hand
@@ -1029,6 +1041,7 @@ function circleStory(){const st=pick(STORIES),[A,B]=pick(NAMES),v=pick(st.v),r=s
    hint:`Look at your drawing. Is your line from the middle to the edge (radius), or all the way across (diameter)? If it goes across, halve it first.`,
    sol:`<div><b>Your drawing should look like this:</b></div><div class="soldraw">${circleSVG(st.g,v,u,{caption:st.obj+', seen from above'})}</div>
    <div><b>What does the question want?</b> ${st.want}</div>`+areaSol(r,st.g==='d',v,u)})}
+const UNITS=['cm','m','km','mm','in','ft','mi'];
 const CQ=(lv,o)=>Object.assign({topic:'circle',level:lv},o);
 const CIRCLE_LEVELS=[
  {n:1,name:'Radius & diameter',sub:'r = d ÷ 2 and d = 2 × r',need:5},
@@ -1038,7 +1051,7 @@ const CIRCLE_LEVELS=[
  {n:5,name:'Story problems: draw it!',sub:'pool covers, gardens, pizzas · draw it first',need:5},
  {n:6,name:'Circle challenge',sub:'everything mixed',need:6}];
 const CGEN={
- 1(){const unit=pick(['cm','m','mm']);if(R()<.55){const r=ri(2,25),d=2*r;return CQ(1,{kind:'int',ans:r,unit,q:`<p class="ask">The <b>diameter</b> is ${d} ${unit}. What is the <b>radius</b>?</p>${circleSVG('d',d,unit)}`,
+ 1(){const unit=pick(UNITS);if(R()<.55){const r=ri(2,25),d=2*r;return CQ(1,{kind:'int',ans:r,unit,q:`<p class="ask">The <b>diameter</b> is ${d} ${unit}. What is the <b>radius</b>?</p>${circleSVG('d',d,unit)}`,
      hint:`The radius is half of the diameter.`,traps:[{v:2*d,msg:'The radius is smaller than the diameter: divide by 2.'}],sol:`<div>The radius goes from the middle dot to the outside line (the edge), so it is <b>half</b> the diameter.</div><div>r = ${d} ÷ 2 = <b>${r} ${unit}</b></div>`})}
    const r=ri(2,30);return CQ(1,{kind:'int',ans:2*r,unit,q:`<p class="ask">The <b>radius</b> is ${r} ${unit}. What is the <b>diameter</b>?</p>${circleSVG('r',r,unit)}`,
      hint:`The diameter goes all the way across, through the centre. It is 2 radii.`,traps:[{v:r/2,msg:'The diameter is bigger than the radius: multiply by 2.'}],sol:`<div>The diameter goes all the way across: 2 radii.</div><div>d = 2 × ${r} = <b>${2*r} ${unit}</b></div>`})},
@@ -1046,9 +1059,9 @@ const CGEN={
    if(t<.3){return CQ(2,{kind:'int',ans:r*r,q:`<p class="ask">What is <b>${r}²</b>?</p>`,hint:`${r}² means ${r} × ${r}.`,traps:[{v:2*r,msg:`${r}² is not ${r} × 2. It means ${r} × ${r}.`},{v:+(String(r)+'2'),msg:`The little 2 means “times itself”: ${r} × ${r}.`}],sol:`<div>${r}² = ${r} × ${r} = <b>${r*r}</b></div><div class="chk">Not ${r} × 2 = ${2*r}.</div>`})}
    if(t<.75){return CQ(2,{kind:'int',ans:r*r,q:`<p class="ask">A circle has radius <b>r = ${r} cm</b>. What is <b>r²</b>?</p>${circleSVG('r',r,'cm')}`,hint:`r² means r × r.`,traps:[{v:2*r,msg:`That is r × 2. r² means r × r = ${r} × ${r}.`}],sol:`<div>r² = r × r = ${r} × ${r} = <b>${r*r}</b></div><div class="chk">Not ${r} × 2 = ${2*r}.</div>`})}
    const d=2*r;return CQ(2,{kind:'int',ans:r*r,q:`<p class="ask">A circle has diameter <b>d = ${d} cm</b>. Find the radius, then find <b>r²</b>.</p>${circleSVG('d',d,'cm')}`,hint:`First r = ${d} ÷ 2. Then r × r.`,traps:[{v:d*d,msg:`That is d × d. Halve the diameter first, then square the radius.`},{v:2*r,msg:`r² means r × r, not r × 2.`}],sol:`<div>r = ${d} ÷ 2 = ${r}</div><div>r² = ${r} × ${r} = <b>${r*r}</b></div>`})},
- 3(){const r=ri(1,12),unit=pick(['cm','cm','m']),A=+(PI*r*r).toFixed(2);return CQ(3,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r),
+ 3(){const r=ri(1,12),unit=pick(UNITS),A=+(PI*r*r).toFixed(2);return CQ(3,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r),
    q:`<p class="ask">Find the <b>area</b> of the circle. Use <b>π = 3.14</b>.</p>${circleSVG('r',r,unit)}`,hint:`A = π × r × r. First r × r, then × 3.14.`,sol:areaSol(r,false,0,unit)})},
- 4(){const r=ri(1,12),d=2*r,unit=pick(['cm','cm','m']),A=+(PI*r*r).toFixed(2);return CQ(4,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,d),
+ 4(){const r=ri(1,12),d=2*r,unit=pick(UNITS),A=+(PI*r*r).toFixed(2);return CQ(4,{kind:'dec',ans:A,alt:Math.PI*r*r,tol:0.051,unit:unit+'²',traps:areaTraps(r,d),
    q:`<p class="ask">Find the <b>area</b> of the circle. Use <b>π = 3.14</b>.</p>${circleSVG('d',d,unit)}`,hint:`This shows the diameter. Halve it to get r, then A = 3.14 × r × r.`,sol:areaSol(r,true,d,unit)})},
  5(){return circleStory()},
  6(){const lv=pick([1,2,3,3,4,4,5,5,5]);const q=CGEN[lv]();q.level=6;return q}
@@ -1140,7 +1153,30 @@ function circlePathHTML(){const c=loadCircle(),passed=c.passed||{},stepsDone=(c.
     ${!c.lesson?`<div class="btnrow"><button class="btn" id="clesson">Start the lesson</button></div>`:nextLv?`<div class="btnrow"><button class="btn" data-clevel="${nextLv.n}">Continue: Level ${nextLv.n}</button><button class="btn ghost small" id="clesson">Review the lesson</button></div>`:`<div class="todaynote yes">★ Circle Star! You finished every level. Circle questions now show up in your daily practice.</div><div class="btnrow"><button class="btn ghost small" id="clesson">Review the lesson</button></div>`}</section>
   <section class="panel cpath"><div class="cstep ${c.lesson?'done':'open'}"><span class="cnum">${c.lesson?'✓':'0'}</span><div><b>Lesson</b><small>centre, edge, radius, π, r², why A = πr²</small></div><button class="btn small ${c.lesson?'ghost':''}" id="clesson2">${c.lesson?'Review':'Start'}</button></div>
     ${CIRCLE_LEVELS.map(l=>{const done=!!passed[l.n],open=circleUnlocked(l.n);return `<div class="cstep ${done?'done':open?'open':'locked'}"><span class="cnum">${done?'★':l.n}</span><div><b>${l.n===6?'':'Level '+l.n+': '}${l.name}</b><small>${l.sub} · ${l.need} right first try</small></div>${open?`<button class="btn small ${done?'ghost':''}" data-clevel="${l.n}">${done?'Practise again':'Start'}</button>`:'<span class="lock" aria-label="locked">🔒</span>'}</div>`}).join('')}</section>
-  <p class="parent">부모님께: 설명(7쪽, 쪽마다 확인 문제) → 1단계 반지름·지름 → 2단계 제곱 → 3단계 반지름으로 넓이 → 4단계 지름으로 넓이 → 5단계 생활 문제 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열려요. 틀리면 같은 종류 문제가 더 나와요. π는 3.14를 쓰고, 계산기 π 버튼으로 구한 답도 정답이에요.</p>`}
+  ${c.lesson?`<section class="panel sheetcard"><div><h2>Homework-style sheet</h2><p>Find the area of each circle: 6 circles (a to f) with cm, m, km, mm, in, ft and mi, just like the worksheets from school.</p></div><button class="btn" id="csheet">Open a sheet</button></section>`:''}
+  <p class="parent">부모님께: 설명(7쪽, 쪽마다 확인 문제) → 1단계 반지름·지름 → 2단계 제곱 → 3단계 반지름으로 넓이 → 4단계 지름으로 넓이 → 5단계 생활 문제 → 도전 순서예요. 각 단계는 첫 시도에 5문제(도전은 6문제)를 맞혀야 다음 단계가 열려요. 틀리면 같은 종류 문제가 더 나와요. π는 3.14를 쓰고, 계산기 π 버튼으로 구한 답도 정답이에요. 설명을 마치면 학교 숙제처럼 원 6개(a~f)의 넓이를 한 번에 구하는 연습지도 열려요.</p>`}
+function newSheet(){const L='abcdef'.split(''),us=[...UNITS].sort(()=>Math.random()-.5);
+  return L.map((l,i)=>{const g=i<3||Math.random()<.4?'r':'d',r=ri(1,12),v=g==='d'?2*r:r,u=us[i%us.length];return {l,g,v,r,u,ans:+(PI*r*r).toFixed(2),alt:Math.PI*r*r,traps:areaTraps(r,g==='d'?v:0),st:''}})}
+function circleSheet(sheet){stopClock();app.classList.add('wide');window.scrollTo({top:0});sheet=sheet||newSheet();const pad=sheet.pad||(sheet.pad=[]);
+  const right=sheet.filter(x=>x.st==='ok').length,checked=sheet.some(x=>x.st);
+  app.innerHTML=`<div class="qtop"><button class="back" id="shome">Circle path</button><div class="bar"><i style="width:${right/6*100}%"></i></div><span class="count">${right}/6 right</span></div>
+  <div class="quiz"><div class="qcol"><section class="panel card"><div class="tag" style="background:var(--t-circle)">○&nbsp; Homework style</div>
+    <h2 style="font-size:1.4rem">Find the area of each circle. Use 3.14 for π.</h2>
+    <p class="hint2">Watch the units, and check whether each circle shows the <b class="kr">radius</b> or the <b class="kd">diameter</b>.</p>
+    <div class="sheet">${sheet.map((x,i)=>`<div class="sitem ${x.st}"><div class="slabel">${x.l}.</div>${circleSVG(x.g,x.v,x.u,{big:true})}
+      <div class="sans"><label for="sh${i}">A =</label><input class="n" id="sh${i}" inputmode="decimal" autocomplete="off" value="${escH(x.you||'')}" ${x.st==='ok'?'readonly':''}><span class="unit">${x.u}²</span></div>
+      ${x.st==='ok'?'<div class="smsg ok">Right!</div>':x.st==='no'?`<div class="smsg no">${x.msg||'Not quite. Try again.'}</div><button class="btn ghost small" data-steps="${i}">${x.open?'Hide steps':'Show steps'}</button>${x.open?`<div class="fb try"><div class="work">${areaSol(x.r,x.g==='d',x.v,x.u)}</div></div>`:''}`:''}</div>`).join('')}</div>
+    ${right===6?`<div class="todaynote yes">All 6 right! Great work.</div>`:''}</section>
+    <div class="btnrow"><button class="btn" id="scheck">${checked?'Check again':'Check my answers'}</button><button class="btn ghost small" id="snew">New sheet</button></div></div>
+  ${SCRATCH}</div>`;
+  initPad(pad);
+  const save=()=>sheet.forEach((x,i)=>{x.you=document.getElementById('sh'+i).value});
+  document.getElementById('scheck').onclick=()=>{save();sheet.forEach(x=>{if(x.st==='ok')return;const v=Number(String(x.you||'').replace(/[,\s]/g,''));if(!String(x.you||'').trim()){x.st='';return}
+      if(Math.abs(v-x.ans)<0.051||Math.abs(v-x.alt)<0.051){x.st='ok';x.open=false}else{x.st='no';const t=x.traps.find(t=>Math.abs(v-t.v)<0.051);x.msg=t?t.msg:''}});
+    circleSheet(sheet);if(sheet.every(x=>x.st==='ok'))confetti()};
+  document.getElementById('snew').onclick=()=>circleSheet();
+  document.getElementById('shome').onclick=()=>{try{localStorage.setItem('mathHomeTab','circle')}catch(e){}home()};
+  app.querySelectorAll('[data-steps]').forEach(b=>b.onclick=()=>{save();const x=sheet[+b.dataset.steps];x.open=!x.open;circleSheet(sheet)})}
 function circleResults(){stopClock();app.classList.remove('wide');window.scrollTo({top:0});const n=S.level,L=CIRCLE_LEVELS[n-1],f=S.res.filter(x=>x.r==='first').length,tot=S.res.length,ok=f>=S.need;
   if(ok){const c=loadCircle();c.passed=c.passed||{};c.passed[n]=true;saveCircle(c)}
   const next=CIRCLE_LEVELS[n];
@@ -1303,6 +1339,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     app.querySelectorAll('.hometabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['circle','test','daily'].forEach(k=>{document.getElementById('pane-'+k).hidden=t!==k})});
   ['clesson','clesson2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>circleLesson(0)});
   app.querySelectorAll('[data-clevel]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.clevel));
+  const shb=document.getElementById('csheet');if(shb)shb.onclick=()=>circleSheet();
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>start(u1Test(+b.dataset.test),'test'+b.dataset.test));
   const um=document.getElementById('u1mix');if(um)um.onclick=()=>start(topicSet('unit1'),'unit1');
   const nb=document.getElementById('notesb');if(nb)nb.onclick=()=>{R=Math.random;start(mixOrder(loadNotes().slice(0,10).map(n=>({...n.q,noteId:n.id}))),'notes')};
