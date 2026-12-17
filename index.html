@@ -1170,7 +1170,7 @@ function circlePathHTML(){const c=loadCircle(),passed=c.passed||{},stepsDone=(c.
   return `<section class="panel circlehero"><div class="tag" style="background:var(--card)">○ New</div><h2>Circle area: A = πr²</h2>
     <p>Learn why the area of a circle is π × r × r, then practise step by step. Each level unlocks when you get <b>5 right on the first try</b>.</p>
     <div class="cprog"><div class="bar"><i style="width:${stepsDone/7*100}%"></i></div><span>${stepsDone} of 7 done</span></div>
-    ${!c.lesson?`<div class="btnrow"><button class="btn" id="clesson">Start the lesson</button></div>`:nextLv?`<div class="btnrow"><button class="btn" data-clevel="${nextLv.n}">Continue: Level ${nextLv.n}</button><button class="btn ghost small" id="clesson">Review the lesson</button></div>`:`<div class="todaynote yes">★ Circle Star! You finished every level. Circle questions now show up in your daily practice.</div><div class="btnrow"><button class="btn ghost small" id="clesson">Review the lesson</button></div>`}</section>
+    ${!c.lesson?`<div class="btnrow"><button class="btn" id="clesson">Start the lesson</button></div>`:nextLv?`<div class="btnrow"><button class="btn" data-clevel="${nextLv.n}">Continue: Level ${nextLv.n}</button><button class="btn ghost small" id="clesson">Review the lesson</button></div>`:`<div class="todaynote yes">★ Circle Star! You finished every level.</div><div class="btnrow"><button class="btn ghost small" id="clesson">Review the lesson</button></div>`}</section>
   <section class="panel cpath"><div class="cstep ${c.lesson?'done':'open'}"><span class="cnum">${c.lesson?'✓':'0'}</span><div><b>Lesson</b><small>centre, edge, radius, π, r², why A = πr²</small></div><button class="btn small ${c.lesson?'ghost':''}" id="clesson2">${c.lesson?'Review':'Start'}</button></div>
     ${CIRCLE_LEVELS.map(l=>{const done=!!passed[l.n],open=circleUnlocked(l.n);return `<div class="cstep ${done?'done':open?'open':'locked'}"><span class="cnum">${done?'★':l.n}</span><div><b>${l.n===6?'':'Level '+l.n+': '}${l.name}</b><small>${l.sub} · ${l.need} right first try</small></div>${open?`<button class="btn small ${done?'ghost':''}" data-clevel="${l.n}">${done?'Practise again':'Start'}</button>`:'<span class="lock" aria-label="locked">🔒</span>'}</div>`}).join('')}</section>
   ${c.lesson?`<section class="panel sheetcard"><div><h2>Homework-style sheet</h2><p>Find the area of each circle: 6 circles (a to f) with cm, m, km, mm, in, ft and mi, just like the worksheets from school.</p></div><button class="btn" id="csheet">Open a sheet</button></section>`:''}
@@ -1202,7 +1202,7 @@ function circleResults(){stopClock();app.classList.remove('wide');window.scrollT
   const next=CIRCLE_LEVELS[n];
   app.innerHTML=`<section class="panel card results"><div class="tag" style="background:var(--t-circle)">○ Circle area · ${n===6?'Challenge':'Level '+n}</div>
     <div class="rtop">${MASCOT}<div><h2 style="font-size:1.7rem">${ok?(n===6?'Circle Star! You did it!':`Level ${n} complete!`):'Good try! Let’s review and go again.'}</h2><div class="date">${f} right on the first try · ${tot} question${tot>1?'s':''} in all</div></div></div>
-    ${ok?(next?`<div class="todaynote yes">Level ${next.n} is unlocked: ${next.name}.</div>`:`<div class="todaynote yes">★ You finished the whole circle path. Circle questions will now show up in your daily practice.</div>`)
+    ${ok?(next?`<div class="todaynote yes">Level ${next.n} is unlocked: ${next.name}.</div>`:`<div class="todaynote yes">★ You finished the whole circle path. Keep it fresh with the circle questions in your daily practice.</div>`)
       :`<div class="todaynote no">You need ${S.need} right on the first try. Look at the lesson again, then try this level once more.</div>`}</section>
   <div class="btnrow">${ok&&next?`<button class="btn" id="cnext">Start Level ${next.n}</button>`:''}${!ok?`<button class="btn" id="cagain">Try Level ${n} again</button><button class="btn ghost" id="crev">Review the lesson</button>`:''}<button class="btn ghost" id="chome">Circle path</button></div>`;
   if(ok)confetti();
@@ -1238,7 +1238,7 @@ function mixOrder(list){let best=null,bestAdj=1e9;
     const adj=out.filter((q,i)=>i&&q.topic===out[i-1].topic).length;if(adj<bestAdj){best=out;bestAdj=adj}}
   return best}
 function dailySet(dateStr){R=rng(hash('daily-'+dateStr));const day=dayIndex(dateStr);
-  const cdone=circleDone(),cnt={...DAILY_CORE};if(cdone)cnt.circle=1;for(let i=0;i<(cdone?4:5);i++){const t=WILD[Math.floor(R()*WILD.length)];cnt[t]=(cnt[t]||0)+1}
+  const cnt={...DAILY_CORE,circle:2};for(let i=0;i<3;i++){const t=WILD[Math.floor(R()*WILD.length)];cnt[t]=(cnt[t]||0)+1}
   const set=[...pickFrom(MENTAL_TYPES.length,cnt.mental||0,day,'mental').map(i=>mental(MENTAL_TYPES[i])),
     ...pickFrom(PS.length,cnt.ps||0,day,'ps').map(i=>probSolve(i)),
     ...pickFrom(G6_TYPES.length,cnt.g6||0,day,'g6').map(i=>grade6(G6_TYPES[i])),
@@ -1249,7 +1249,7 @@ function dailySet(dateStr){R=rng(hash('daily-'+dateStr));const day=dayIndex(date
     ...pickFrom(words.length,cnt.word||0,day,'word').map(i=>word(i)),
     ...pickFrom(U1_TYPES.length,cnt.unit1||0,day,'unit1').map(i=>u1(U1_TYPES[i])),
     ...pickFrom(thinks.length,cnt.think||0,day,'think').map(i=>think(i)),
-    ...Array.from({length:cnt.circle||0},()=>circleQ([3,4,5][Math.floor(R()*3)]))];
+    ...Array.from({length:cnt.circle||0},(_,k)=>circleQ(k===0?[3,4][Math.floor(R()*2)]:5))];
   const out=mixOrder(set);R=Math.random;return out}
 function topicSet(t){R=Math.random;const sh=a=>[...a].sort(()=>R()-.5);
   if(t==='frac')return sh(fracTypes).map(x=>frac(x));
@@ -1350,7 +1350,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
     <div class="cal">${cells}</div>
     <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span></div></section>
   </div>
-  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 5문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
+  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 3문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
   const nf=document.getElementById('nameform');if(nf)nf.onsubmit=e=>{e.preventDefault();setName(document.getElementById('nm').value.trim());home()};
   const cn=document.getElementById('chname');if(cn)cn.onclick=()=>home(true);
   app.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setLimit(+b.dataset.m);
