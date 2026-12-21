@@ -339,6 +339,15 @@ ol.recipe{padding-left:24px;display:flex;flex-direction:column;gap:4px}
 .fcard{background:var(--gold);color:var(--gold-ink);border-radius:16px;padding:12px 14px;font-family:var(--f-num);font-weight:700;display:flex;flex-direction:column;gap:2px}
 .fcard h3{font-family:var(--f-display);font-size:1.1rem;margin-bottom:4px}
 .ver{text-align:center;font-size:.75rem;color:var(--muted);margin:0}
+.today.reviewday{background:linear-gradient(160deg,var(--t-think),var(--violet-soft))}
+.revp{margin:0;line-height:1.55}
+.weekdots{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wdot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:var(--card);color:var(--muted);border:2px solid var(--line)}
+.wdot.on{background:var(--berry);border-color:var(--berry);color:#fff}
+.wdot.six{border-style:dashed;border-color:var(--violet);color:var(--violet)}
+.wdot.six.on{background:var(--violet);border-style:solid;color:#fff}
+.weekdots small{color:var(--muted);font-weight:700;margin-left:4px}
+.cd.rev{background:var(--violet-soft);border:1.5px solid var(--violet)}.cd.rev .stamp{color:var(--violet)}
 .lcheck{border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lcheck h3{font-size:1.1rem}
 .lesson .geo{max-width:300px}
@@ -1522,8 +1531,16 @@ function addNote(q){const notes=loadNotes();const ex=q.noteId&&notes.find(n=>n.i
 function removeNote(id){saveNotes(loadNotes().filter(n=>n.id!==id))}
 function record(q,r,you){S.res.push({q,r,you});
   if(isPathMode(S.mode)&&r!=='first'&&S.gen&&(S.extra||0)<6){S.extra=(S.extra||0)+1;S.qs.push(S.gen())}
-  if(S.mode==='notes'){if(r==='first'){removeNote(q.noteId);S.cleared=(S.cleared||0)+1}else addNote(q)}
+  if(S.mode==='notes'||(S.mode==='review'&&q.noteId)){if(r==='first'){removeNote(q.noteId);S.cleared=(S.cleared||0)+1}else addNote(q)}
   else if(r!=='first')addNote(q)}
+/* every week (Mon–Sun) the 6th practice is Mistake Notebook day: retry saved mistakes + new questions of the same kinds */
+function weekInfo(log){const t=new Date();t.setHours(0,0,0,0);const ws=new Date(t);ws.setDate(ws.getDate()-((ws.getDay()+6)%7));let before=0,reviewDone=false;
+  for(const d=new Date(ws);d<t;d.setDate(d.getDate()+1)){const e=log[ymd(d)];if(e){before++;if(e.review)reviewDone=true}}
+  const te=log[ymd(t)];return {before,reviewDone,todayEntry:te,session:before+1,isReview:te?!!te.review:(before===5&&!reviewDone)}}
+function reviewSet(){R=Math.random;const notes=loadNotes(),retry=notes.slice(0,12).map(n=>({...n.q,noteId:n.id}));
+  const topics=[...new Set(notes.map(n=>n.q.topic))].filter(t=>TOPICS[t]),pool=topics.length?topics:['circle','ap','ps','g6','mental','frac'];
+  const twins=[];let i=0;while(retry.length+twins.length<16){const q=TOPICS[pool[i++%pool.length]].make();q.twin=true;twins.push(q)}
+  return mixOrder([...retry,...twins])}
 function getName(){try{return localStorage.getItem('mathName')||'Stella'}catch(e){return 'Stella'}}
 function setName(v){try{localStorage.setItem('mathName',v)}catch(e){}}
 const MASCOT=`<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><path class="m-star" d="M50 7 L62 36 L93 38 L69 58 L77 89 L50 72 L23 89 L31 58 L7 38 L38 36 Z" stroke-linejoin="round"/><circle class="m-eye" cx="41" cy="50" r="4"/><circle class="m-eye" cx="59" cy="50" r="4"/><circle class="m-blush" cx="33" cy="59" r="5"/><circle class="m-blush" cx="67" cy="59" r="5"/><path class="m-mouth" d="M44 59 Q50 65 56 59"/></svg>`;
@@ -1550,12 +1567,12 @@ function testPrepHTML(){let tl={};try{tl=JSON.parse(localStorage.getItem('mathTe
     <div><h3>Estimating</h3><p>Round to a friendly number (nearest thousand or ten thousand), then calculate. <b>Always say how you rounded.</b> To check if an answer is reasonable, estimate and see if it is close.</p></div>
   </section>
   <div class="btnrow"><button class="btn ghost" id="u1mix"># Mixed Unit 1 practice (10 questions)</button></div>`}
-function home(editName){stopClock();app.classList.remove('wide');let tab='daily';try{tab=localStorage.getItem('mathHomeTab')||'daily';if(!localStorage.getItem('mathCircleIntro')){tab='circle';localStorage.setItem('mathCircleIntro','1');localStorage.setItem('mathHomeTab','circle')}}catch(e){tab='circle'}const log=loadLog(),today=ymd(new Date()),done=log[today],s=streak(log),name=getName();
+function home(editName){stopClock();app.classList.remove('wide');let tab='daily';try{tab=localStorage.getItem('mathHomeTab')||'daily';if(!localStorage.getItem('mathCircleIntro')){tab='circle';localStorage.setItem('mathCircleIntro','1');localStorage.setItem('mathHomeTab','circle')}}catch(e){tab='circle'}const log=loadLog(),today=ymd(new Date()),done=log[today],s=streak(log),name=getName(),wk=weekInfo(log),nbCount=loadNotes().length;
   const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate();
   let cells=['S','M','T','W','T','F','S'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first;i++)cells+='<div></div>';
   let monthCount=0;
   for(let d=1;d<=dim;d++){const k=ymd(new Date(y,mo,d)),e=log[k],good=e&&e.c/e.t>=.8;if(e)monthCount++;
-    cells+=`<div class="cd ${e?(good?'star':'done'):''} ${d===now.getDate()?'now':''} ${d>now.getDate()?'fut':''}" title="${k}${e?`: ${e.c} out of ${e.t}`:''}"><span class="dn">${d}</span>${e?`<span class="stamp">${good?'★':'♥'}</span>`:''}</div>`}
+    cells+=`<div class="cd ${e?(e.review?'rev':good?'star':'done'):''} ${d===now.getDate()?'now':''} ${d>now.getDate()?'fut':''}" title="${k}${e?`: ${e.c} out of ${e.t}`:''}"><span class="dn">${d}</span>${e?`<span class="stamp">${e.review?'✎':good?'★':'♥'}</span>`:''}</div>`}
   const total=Object.keys(log).length,monthName=now.toLocaleDateString('en-CA',{month:'long'});
   const cheer=CHEERS[dayIndex(today)%CHEERS.length];
   const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1572,9 +1589,12 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
   <div class="tabpane" id="pane-ap" ${tab==='ap'?'':'hidden'}>${pathHTML('ap')}</div>
   <div class="tabpane" id="pane-test" ${tab==='test'?'':'hidden'}>${testPrepHTML()}</div>
   <div class="tabpane" id="pane-daily" ${tab==='daily'?'':'hidden'}>
-  <section class="panel today">
-    <h2>${done?`Done today: ${done.c} out of ${done.t}. Amazing work!`:`Today's workout: 16 questions`}</h2>
-    <div class="mixline">${(()=>{const c={};dailySet(today).forEach(q=>{c[q.topic]=(c[q.topic]||0)+1});return Object.entries(c).map(([k,v])=>`<span class="chip">${v} ${TOPICS[k].name.toLowerCase()}</span>`).join('')})()}</div>
+  <section class="panel today ${wk.isReview?'reviewday':''}">
+    ${wk.isReview?`<div class="tag" style="background:var(--card)">✎ Mistake Notebook day</div>`:''}
+    <h2>${done?(wk.isReview?`Mistake Notebook day done: ${done.c} out of ${done.t}. Amazing work!`:`Done today: ${done.c} out of ${done.t}. Amazing work!`):(wk.isReview?`Today is Mistake Notebook day!`:`Today's workout: 16 questions`)}</h2>
+    ${wk.isReview?`<p class="revp">This is your <b>6th practice this week</b>. Today you try your saved mistakes again${nbCount?` (<b>${Math.min(12,nbCount)}</b> from your notebook)`:''}, plus new questions like the ones you found tricky. Get one right on the first try and it leaves the notebook.</p>`
+      :`<div class="mixline">${(()=>{const c={};dailySet(today).forEach(q=>{c[q.topic]=(c[q.topic]||0)+1});return Object.entries(c).map(([k,v])=>`<span class="chip">${v} ${TOPICS[k].name.toLowerCase()}</span>`).join('')})()}</div>`}
+    <div class="weekdots" aria-label="practices this week">${[1,2,3,4,5,6].map(i=>{const filled=i<=wk.before+(done?1:0);return `<span class="wdot ${filled?'on':''} ${i===6?'six':''}">${i===6?'✎':i}</span>`}).join('')}<small>${wk.isReview?'6th practice: mistake review':`This week: practice ${Math.min(wk.session,7)}${wk.session<6?` · the 6th is Mistake Notebook day`:''}`}</small></div>
     <div class="timeset"><span>Time limit</span><div class="seg" id="seg">${[0,15,20,25].map(m=>`<button data-m="${m}" aria-pressed="${getLimit()===m}">${m?m+' min':'Off'}</button>`).join('')}</div></div>
     <div class="btnrow"><button class="btn" id="startDaily">${done?'Do it again':'Start'}</button></div>
   </section>
@@ -1592,10 +1612,10 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
       <div class="stat"><span class="bignum">${total}</span><small>days in total</small></div></div>
     <div class="todaynote ${done?'yes':'no'}">${done?`Today is done! ${s>1?`That makes ${s} days in a row.`:'Come back tomorrow to start a streak.'}`:(s?`Not yet today. Do today's workout to make it ${s+1} days in a row!`:`Not yet today. Start your streak now!`)}</div>
     <div class="cal">${cells}</div>
-    <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span></div></section>
+    <div class="loglegend"><span>♥ practised</span><span>★ 80% or more right</span><span>✎ Mistake Notebook day</span></div></section>
   </div>
-  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 넓이와 둘레 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 1문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>
-  <p class="ver">App version: 2026-12-17-area-perimeter</p>`;
+  <p class="parent">부모님께: 하루 16문제예요. 매일 기본(원의 넓이 2, 넓이와 둘레 2, 암산 2, 여러 단계 문제 2, 6학년 2, 분수·도형·곱셈·나눗셈·서술형 각 1)에 날마다 다른 1문제가 더해지고, 순서도 섞여서 같은 종류가 연달아 나오지 않아요. 같은 날에는 같은 문제가 나와요. 매주(월~일) 6번째 공부는 자동으로 오답노트 날이 되어, 저장된 틀린 문제를 다시 풀고 비슷한 새 문제도 풀어요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>
+  <p class="ver">App version: 2026-12-21-notebook-day</p>`;
   const nf=document.getElementById('nameform');if(nf)nf.onsubmit=e=>{e.preventDefault();setName(document.getElementById('nm').value.trim());home()};
   const cn=document.getElementById('chname');if(cn)cn.onclick=()=>home(true);
   app.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{setLimit(+b.dataset.m);
@@ -1606,7 +1626,7 @@ function home(editName){stopClock();app.classList.remove('wide');let tab='daily'
   app.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>start(u1Test(+b.dataset.test),'test'+b.dataset.test));
   const um=document.getElementById('u1mix');if(um)um.onclick=()=>start(topicSet('unit1'),'unit1');
   const nb=document.getElementById('notesb');if(nb)nb.onclick=()=>{R=Math.random;start(mixOrder(loadNotes().slice(0,10).map(n=>({...n.q,noteId:n.id}))),'notes')};
-  document.getElementById('startDaily').onclick=()=>start(dailySet(today),'daily');
+  document.getElementById('startDaily').onclick=()=>wk.isReview?start(reviewSet(),'review'):start(dailySet(today),'daily');
   app.querySelectorAll('.topic').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(PATHS[t]&&!loadP(t).lesson)return pathLesson(t,0);start(topicSet(t),t)});
 }
 
@@ -1662,7 +1682,7 @@ const mentalHTML=q=>`<section class="panel mentalpanel" aria-label="Mental math"
   <ul><li>Split a number into tens and ones</li><li>Double, or halve and double</li><li>Round to a friendly number, then adjust</li><li>Count up in friendly jumps</li></ul>
   ${S&&S.locked?`<div class="stratname">Strategy: ${q.strategy}</div>`:''}</section>`;
 const sidePanel=q=>q.mental?mentalHTML(q):SCRATCH;
-const tagHTML=q=>`<div class="tag" style="background:var(--${TOPICS[q.topic].color})">${TOPICS[q.topic].icon}&nbsp; ${TOPICS[q.topic].name}</div>`;
+const tagHTML=q=>`<div class="tag" style="background:var(--${TOPICS[q.topic].color})">${TOPICS[q.topic].icon}&nbsp; ${TOPICS[q.topic].name}${q.noteId?' · from your notebook':q.twin?' · like a past mistake':''}</div>`;
 // keep the current question's state so Back → Forward returns to it exactly
 function drawOrder(q){const sl=[...document.querySelectorAll('#oslots div')];sl.forEach((d,i)=>{const v=S.pick[i];d.textContent=v!=null?sp(v):'';d.classList.toggle('f',v!=null)});
   document.querySelectorAll('#ochips button').forEach(b=>{b.disabled=S.pick.includes(+b.dataset.v)})}
@@ -1846,17 +1866,17 @@ function initPad(store){const c=document.getElementById('pad'),ctx=c.getContext(
 /* ---------- results ---------- */
 function results(){if(isPathMode(S.mode))return pathResults();const used=Math.min(elapsed(),S.limit||Infinity);stopClock();app.classList.remove('wide');window.scrollTo({top:0});
   const t=S.res.length,c=S.res.filter(x=>x.r==='first'||x.r==='second').length,f=S.res.filter(x=>x.r==='first').length,sk=S.res.filter(x=>x.r==='skip').length;
-  if(S.mode==='daily'){const log=loadLog(),k=ymd(new Date());if(!log[k]||c>=log[k].c)log[k]={c,f,t,sec:used};saveLog(log)}
+  if(S.mode==='daily'||S.mode==='review'){const log=loadLog(),k=ymd(new Date());if(!log[k]||c>=log[k].c||S.mode==='review')log[k]={c,f,t,sec:used,review:S.mode==='review'};saveLog(log)}
   if(S.mode.startsWith('test')){try{const tl=JSON.parse(localStorage.getItem('mathTests')||'{}');if(!tl[S.mode]||c>=tl[S.mode].c)tl[S.mode]={c,t,date:ymd(new Date())};localStorage.setItem('mathTests',JSON.stringify(tl))}catch(e){}}
   const missed=S.res.filter(x=>x.r!=='first').map(x=>x.q);
   const msg=c===t?'Perfect score!':c/t>=.8?'Strong work today.':c/t>=.5?'Good effort. Practice makes it stick.':'Keep going. Every try helps your brain grow.';
   const mk={first:'★',second:'✓',miss:'✗',skip:'–'};if(c/t>=.8)setTimeout(()=>{const r=app.querySelector('.results');if(r){r.classList.add('card');confetti()}},300);
   app.innerHTML=`
-  <section class="panel results"><div class="tag" style="background:var(--t-geo)">${S.mode==='daily'?'Today’s workout':S.mode==='retry'?'Second chance':S.mode==='notes'?'Mistake notebook':S.mode.startsWith('test')?'Unit 1 · Practice Test '+S.mode.slice(4):TOPICS[S.mode].name+' practice'}</div>
+  <section class="panel results"><div class="tag" style="background:var(--t-geo)">${S.mode==='daily'?'Today’s workout':S.mode==='review'?'✎ Mistake Notebook day':S.mode==='retry'?'Second chance':S.mode==='notes'?'Mistake notebook':S.mode.startsWith('test')?'Unit 1 · Practice Test '+S.mode.slice(4):TOPICS[S.mode].name+' practice'}</div>
     ${S.timeUp?`<div class="timesup">Time’s up! ${sk} question${sk===1?'':'s'} not reached.</div>`:''}
     <div class="rtop">${MASCOT}<div><div class="score">${c}<small> / ${t}</small></div><h2>${msg}</h2></div></div>
-    ${S.mode==='notes'?`<div class="todaynote yes">You cleared ${S.cleared||0} question${S.cleared===1?'':'s'} from your notebook. ${loadNotes().length} left.</div>`:(S.mode!=='retry'&&S.res.some(x=>x.r==='miss'||x.r==='second')?`<div class="todaynote no">♥ ${S.res.filter(x=>x.r==='miss'||x.r==='second').length} question${S.res.filter(x=>x.r==='miss'||x.r==='second').length>1?'s':''} saved to your mistake notebook.</div>`:'')}
-    ${S.mode==='daily'?`<div class="todaynote yes">Today is marked on your calendar ✓ ${streak(loadLog())>1?`${streak(loadLog())} days in a row!`:''}</div>`:''}
+    ${S.mode==='notes'||S.mode==='review'?`<div class="todaynote yes">You cleared ${S.cleared||0} question${S.cleared===1?'':'s'} from your notebook. ${loadNotes().length} left.</div>`:(S.mode!=='retry'&&S.res.some(x=>x.r==='miss'||x.r==='second')?`<div class="todaynote no">♥ ${S.res.filter(x=>x.r==='miss'||x.r==='second').length} question${S.res.filter(x=>x.r==='miss'||x.r==='second').length>1?'s':''} saved to your mistake notebook.</div>`:'')}
+    ${S.mode==='daily'||S.mode==='review'?`<div class="todaynote yes">Today is marked on your calendar ${S.mode==='review'?'✎':'✓'} ${streak(loadLog())>1?`${streak(loadLog())} days in a row!`:''}</div>`:''}
     <div class="date">Time: ${mmss(used)}${S.limit?` of ${mmss(S.limit)}`:''}</div>
     <div class="key"><span>★ right first try (${f})</span><span>✓ right on second try (${c-f})</span><span>✗ missed (${t-c-sk})</span>${sk?`<span>– not reached (${sk})</span>`:''}</div>
     <div class="rlist">${S.res.map((x,i)=>`<div class="ritem ${x.r}"><span class="m">${mk[x.r]}</span><span>${i+1}. ${TOPICS[x.q.topic].name}</span></div>`).join('')}</div></section>
@@ -1865,7 +1885,7 @@ function results(){if(isPathMode(S.mode))return pathResults();const used=Math.mi
   const r=document.getElementById('redo');if(r)r.onclick=()=>start(missed,'retry')}
 
 /* on the GitHub site: if a newer version has been put up, reload into it (the iPad app can hold on to an old copy) */
-const APP_VERSION='2026-12-17-area-perimeter';
+const APP_VERSION='2026-12-21-notebook-day';
 function checkUpdate(){if(!/github\.io$/.test(location.hostname))return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_VERSION)return;
     try{if(sessionStorage.getItem('mathReloadedFor')===j.v)return;sessionStorage.setItem('mathReloadedFor',j.v)}catch(e){}
